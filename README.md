@@ -36,7 +36,7 @@ These are planned product capabilities; implementation status will be documented
 
 ## UX and design
 
-Design iterations include V1 (original concept), V2 (UX improvements), and V3 (updated donor/receiver experience and design system). Admin-panel design is planned as a later phase.
+Design iterations include V1 (original concept), V2 (UX improvements), V3 (updated donor/receiver experience and design system) and V3.2 (the version the app follows). The admin panel is designed in V4 and V4.1.
 
 Figma project: https://www.figma.com/design/9rEftMLOu8BNDX3C1wp3v9/GIve-and-Take--HandShake-?node-id=61-628
 
@@ -49,7 +49,7 @@ Figma project: https://www.figma.com/design/9rEftMLOu8BNDX3C1wp3v9/GIve-and-Take
 - **Trust and safety:** Build clear reporting, moderation, and safe handover practices.
 - **Accessibility:** Keep the experience simple and approachable for a broad range of users.
 
-## Project status
+## Try the prototype
 
 **Clickable prototype.** Every donor and receiver screen works with made-up data. There is no real login, database, AI, call or SMS yet.
 
@@ -70,6 +70,43 @@ npm run build:web        # web version in dist/
 ```
 
 Built with Expo (React Native + TypeScript). Screens are in `src/app`, shared pieces in `src/components`, Figma tokens in `src/theme/tokens.ts`. All data goes through `src/services`; the real backend replaces `src/services/mock` without touching the screens.
+
+## Project status and handover (chat summary)
+
+_Last updated: 28 December 2026. If the chat with Claude is lost, start a new one and paste this repository link with: "README-r Project status pore kaj continue koro". Reply to the owner in Banglish. He does not code, so do everything yourself and give click-by-click steps only where his login is needed._
+
+### Ekhon porjonto ki hoyeche
+
+1. Figma design ar business idea puro review kora hoyeche.
+2. Figma-te design fix kora hoyeche: page-e notun section **V3.2 · Fixes before coding** (41 screen) ar admin-er jonno **V4.1 · Admin fixes before coding** (8 frame).
+3. Donor ar receiver-er puro clickable app banano hoyeche. Shob data nokol (demo).
+4. iPhone/browser link ar Android APK dutoi chalu. Code push korlei GitHub nije test kore, notun link ar APK banay.
+
+### Fixed decisions (do not change without asking the owner)
+
+- Charity app: no money changes hands, no paid services, no OTP or SMS. Running cost must stay zero.
+- The donor chooses the receiver, from 24 hours after posting. No need to wait for 5 requests.
+- Anyone 18 or older can join.
+- Every receiver verifies an ID once. The aim is to stop fraud and people reselling what they were given. Donors do not need an ID.
+- AI is the first reviewer. Clean posts go live at once, doubtful ones wait for a person, AI never makes the final refusal. The team checks now and then.
+- Exact addresses are never shown. Name and phone are shown only after selection.
+- Admin panel comes after the app.
+
+### Next steps, in order
+
+1. **Owner:** try the app on a real iPhone and a real Android phone and list what to change.
+2. Fix that feedback.
+3. Update the wording in Figma V3.2 to match two later decisions: ID for all receivers, and AI as first reviewer instead of volunteers.
+4. Build the admin panel prototype from Figma V4.1.
+5. Real backend, replacing `src/services/mock` behind the same interface (`src/services/types.ts`): Google login, database, image storage, notifications.
+6. Real AI. Check the free plan's data terms first: ID photos should not go to a free AI service that may use them to improve its products. Reading the card on the phone itself is the safer option.
+7. Before launch: a lawyer checks the terms and privacy text, a test with a small group in Mirpur, Play Store release with a private signing key (the prototype APK uses a public test key).
+
+### How publishing works
+
+- Push to `main` runs `.github/workflows/web.yml` (tests in Chrome and WebKit, then publishes to the `gh-pages` branch) and `android.yml` (builds the APK, opens it on an Android 14 emulator, then creates a release).
+- GitHub Pages is set to: branch `gh-pages`, folder `/ (root)`. Public repositories use Pages and Actions for free.
+- Expo libraries must stay on the versions Expo supports. A newer `react-native-worklets` broke the Android build once, so it is pinned in `package.json`.
 
 ## Mission
 

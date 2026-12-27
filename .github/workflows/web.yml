@@ -1,7 +1,7 @@
 name: Web
 on:
   push:
-    branches: [main, feat/clickable-prototype]
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: write
