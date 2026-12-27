@@ -145,11 +145,12 @@ def secret_menu_and_back(a):
     a.see('ডেমো মেনু'); a.go('/home'); a.tap('HSC বই ও গাইড'); a.see('জিনিসের বিবরণ'); a.p.go_back(); a.see('আপনার কাছাকাছি')
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--disable-background-networking'])
+    webkit = os.environ.get('BROWSER') == 'webkit'  # the engine Safari uses
+    b = pw.webkit.launch() if webkit else pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox', '--disable-background-networking'])
     only = os.environ.get('ONLY')
     for f in FLOWS:
         if only and f.__name__ not in only.split(','): continue
-        c = b.new_context(viewport={'width': W, 'height': 740}, has_touch=True); page = c.new_page(); page.set_default_timeout(7000)
+        c = b.new_context(**{**pw.devices['iPhone 13'], 'viewport': {'width': W, 'height': 740}}) if webkit else b.new_context(viewport={'width': W, 'height': 740}, has_touch=True); page = c.new_page(); page.set_default_timeout(7000)
         page.on('pageerror', lambda e, n=f.__name__: errors.append(f'{n}: {str(e)[:200]}'))
         page.on('console', lambda m, n=f.__name__: errors.append(f'{n}: console {m.text[:200]}') if m.type == 'error' else None)
         try: f(App(page, f.__name__)); results.append((f.__name__, 'PASS'))
@@ -159,5 +160,6 @@ with sync_playwright() as pw:
             page.screenshot(path=f'/tmp/fail-{f.__name__}.png')
         print(*results[-1], flush=True); c.close()
     b.close()
+if SHOTS: print('screens in', SHOTS)
 print(f'{sum(r[1] == "PASS" for r in results)}/{len(results)} flows passed at {W}px'); [print('ERROR', e) for e in dict.fromkeys(errors)]
 sys.exit(1 if errors or any(r[1] != 'PASS' for r in results) else 0)

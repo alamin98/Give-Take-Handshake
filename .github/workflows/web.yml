@@ -26,6 +26,14 @@ jobs:
           python3 tests/serve.py 8099 "$EXPO_BASE_URL" &
           sleep 2
           CHROME=$(which google-chrome) python3 tests/flows.py 360 "http://127.0.0.1:8099$EXPO_BASE_URL"
+      - name: The same flows in WebKit, the engine of iPhone Safari
+        run: |
+          playwright install --with-deps webkit
+          mkdir -p safari
+          BROWSER=webkit python3 tests/flows.py 390 "http://127.0.0.1:8099$EXPO_BASE_URL" safari
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: safari-screens, path: safari/ }
       - name: Publish to the gh-pages branch
         run: |
           cd dist && git init -q -b gh-pages && git add -A

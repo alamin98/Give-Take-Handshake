@@ -38,7 +38,7 @@ Compared with the section "V3.2 · Fixes before coding".
 
 ## Tests
 
-`tests/flows.py` clicks through 19 flows and fails on any page error or a page wider than the screen.
+`tests/flows.py` clicks through 19 flows and fails on any page error or a page wider than the screen. GitHub runs them on every push in Chrome (360px) and in WebKit, the engine of iPhone Safari (390px), and opens the APK on an Android 14 emulator.
 
 ```sh
 pip install playwright
