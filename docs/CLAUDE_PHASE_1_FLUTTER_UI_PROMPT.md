@@ -1,5 +1,7 @@
 # Claude Free — HandShake Flutter UI Phase 1 Prompt
 
+> **Replaced on 28 December 2026.** The app is built with Expo (React Native + TypeScript), not Flutter, so that one codebase gives both the Android APK and the web link for iPhone. See [PROTOTYPE.md](PROTOTYPE.md). Kept for history.
+
 Act as a senior Flutter engineer and software architect. Build the first clean, maintainable, production-minded **UI foundation and navigable frontend prototype** for HandShake / Give & Take in the existing repository `https://github.com/alamin98/Give-Take-Handshake` (branch `main`). First inspect the repository and `docs/APP_ARCHITECTURE.md`, then inspect the linked Figma V3 designs. Do not assume existing code or invent screens not present in the designs.
 
 ## Product rules

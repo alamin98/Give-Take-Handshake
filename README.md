@@ -51,7 +51,25 @@ Figma project: https://www.figma.com/design/9rEftMLOu8BNDX3C1wp3v9/GIve-and-Take
 
 ## Project status
 
-Product concept and UX design are in progress. Technical stack, implementation details, setup instructions, and roadmap will be added once confirmed.
+**Clickable prototype.** Every donor and receiver screen works with made-up data. There is no real login, database, AI, call or SMS yet.
+
+- **iPhone / any browser:** https://alamin98.github.io/Give-Take-Handshake/ (Safari: Share, then Add to Home Screen)
+- **Android:** [download the APK](https://github.com/alamin98/Give-Take-Handshake/releases/latest/download/Handshake-prototype.apk)
+- **Demo menu:** tap the logo or avatar at the top of the home screen 5 times quickly. Switch between guest, receiver and donor, move time forward, or reset.
+- **What is mocked, and what differs from Figma:** [docs/PROTOTYPE.md](docs/PROTOTYPE.md)
+
+## Run it
+
+Needs Node 22.13 or newer.
+
+```sh
+npm ci
+npx expo start --web     # try it in a browser
+npm run typecheck
+npm run build:web        # web version in dist/
+```
+
+Built with Expo (React Native + TypeScript). Screens are in `src/app`, shared pieces in `src/components`, Figma tokens in `src/theme/tokens.ts`. All data goes through `src/services`; the real backend replaces `src/services/mock` without touching the screens.
 
 ## Mission
 

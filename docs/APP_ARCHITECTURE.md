@@ -1,5 +1,7 @@
 # HandShake — Application Architecture (Initial Proposal)
 
+> **Replaced on 28 December 2026.** The app is built with Expo (React Native + TypeScript), not Flutter, so that one codebase gives both the Android APK and the web link for iPhone. See [PROTOTYPE.md](PROTOTYPE.md). Kept for history.
+
 ## Product
 HandShake / Give & Take is a free, community-first charity app for Bangladesh. It connects people donating useful reusable items with people who need them. It is not a marketplace: no prices, payments, commissions, paid delivery, or profit.
 
