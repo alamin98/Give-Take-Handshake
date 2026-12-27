@@ -34,7 +34,11 @@ Compared with the section "V3.2 · Fixes before coding".
 4. Item photos are taken from the Figma screens at a small size, so they look softer.
 5. Icons are redrawn as vectors to match, so line shapes differ slightly.
 6. Short messages (toasts) appear at the top, so they never cover the main button.
-7. The admin panel is not built.
+7. "একটু বদলাতে হবে" (D5.2) opens the normal editor instead of an edit box on the same screen.
+8. The faint pattern on the splash screen and the weekly "নতুন হাতে পৌঁছেছে" line on home are left out. That line needs real numbers.
+9. The admin panel is not built.
+
+The comparison was made by eye against saved Figma screenshots of the main screens, not pixel by pixel.
 
 ## Tests
 
