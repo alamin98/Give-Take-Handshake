@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Handshake",
+    "slug": "handshake",
+    "scheme": "handshake",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#f7f8f8",
+    "ios": { "supportsTablet": false, "bundleIdentifier": "app.handshake.prototype" },
+    "android": {
+      "package": "app.handshake.prototype",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#0b7567",
+        "foregroundImage": "./assets/icon-foreground.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Handshake",
+      "shortName": "Handshake",
+      "lang": "bn",
+      "themeColor": "#f7f8f8"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "backgroundColor": "#0b7567", "image": "./assets/splash.png", "imageWidth": 200 }],
+      ["expo-image-picker", { "photosPermission": "জিনিসের ছবি দিতে গ্যালারি দরকার।", "cameraPermission": "জিনিসের ছবি তুলতে ক্যামেরা দরকার।" }]
+    ],
+    "experiments": { "typedRoutes": false }
+  }
+}
