@@ -1,0 +1,51 @@
+name: Android APK
+on:
+  push:
+    branches: [main, feat/clickable-prototype]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: android, cancel-in-progress: true }
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_WEB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build
+        run: |
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Handshake-prototype.apk
+          ls -lh ../Handshake-prototype.apk
+      - name: Allow the emulator to use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install and open it on an Android 14 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          script: bash tests/android.sh Handshake-prototype.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: android-check, path: android-check/ }
+      - name: Release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release create "prototype-${{ github.run_number }}" Handshake-prototype.apk android-check/*.png --target "$GITHUB_SHA" --latest \
+            --title "Handshake prototype ${{ github.run_number }}" \
+            --notes "Clickable prototype with made-up data. Download Handshake-prototype.apk on an Android phone and open it. The screenshots are from the emulator check of this same file."

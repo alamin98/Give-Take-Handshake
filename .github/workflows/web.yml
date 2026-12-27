@@ -1,0 +1,33 @@
+name: Web
+on:
+  push:
+    branches: [main, feat/clickable-prototype]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: web
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_BASE_URL: /${{ github.event.repository.name }}
+      EXPO_PUBLIC_WEB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build:web
+      - name: Click through every flow at 360px
+        run: |
+          pip install -q playwright
+          python3 tests/serve.py 8099 "$EXPO_BASE_URL" &
+          sleep 2
+          CHROME=$(which google-chrome) python3 tests/flows.py 360 "http://127.0.0.1:8099$EXPO_BASE_URL"
+      - name: Publish to the gh-pages branch
+        run: |
+          cd dist && git init -q -b gh-pages && git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Publish web build of ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
