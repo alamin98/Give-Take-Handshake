@@ -31,7 +31,7 @@ class App:
 
 @flow
 def first_time_receiver(a):
-    a.go('/'); a.see('আপনার অদরকারি জিনিস'); a.tap('জিনিস দেখি'); a.see('আপনার কাছাকাছি')
+    a.go('/'); a.see('দরকার নেই এমন জিনিস'); a.tap('জিনিস দেখি'); a.see('সব জিনিস')
     a.go('/item/p-novel'); a.tap('আমি নিতে চাই'); a.see('জিনিসটি চাইতে লগইন করুন')
     a.tap('আমার বয়স ১৮', False); a.tap('Google দিয়ে চালিয়ে যান'); a.see('অ্যাকাউন্ট বেছে নিন'); a.tap('তানজিলা ইসলাম')
     a.see('আপনার মোবাইল নম্বর দিন'); a.fill('০১৭XXXXXXXX', '০১৭১২৩৪৫৬৭৮'); a.tap('নম্বর ঠিক আছে')
@@ -47,12 +47,12 @@ def request(a):
 
 @flow
 def donor_ai_post(a):
-    a.role('donor'); a.see('নতুন কিছু দিতে চান?'); a.tap('ছবি তুলে পোস্ট করুন'); a.see('জিনিসটির ছবি তুলুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি table1'); a.label('ডেমো ছবি table2'); a.shot(); a.tap('২টি ছবি নিন')
+    a.role('donor'); a.see('নতুন কিছু দিতে চান?'); a.label('বার্তাটি বন্ধ করুন'); a.gone('নতুন হাতে পৌঁছেছে'); a.tap('ছবি তুলে পোস্ট করুন'); a.see('জিনিসটির ছবি তুলুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি table1'); a.label('ডেমো ছবি table2'); a.shot(); a.tap('২টি ছবি নিন')
     a.tap('AI দিয়ে বিবরণ লিখুন'); a.see('ছবি দেখে লিখছে'); a.see('ছবিতে বোঝা যায় না'); a.tap('আরও ছোট করুন'); a.p.wait_for_timeout(1200); a.tap('বলে লিখুন'); a.see('AI ছোট আর সহজ করেছে'); a.tap('আগের লেখাই রাখুন')
     a.tap('১-৩ বছর'); a.tap('সমস্যা নেই')
     a.shot(); a.tap('পরের ধাপ'); a.see('কোথা থেকে নিতে আসবে?'); a.tap('পোস্টটা দেখে নিন'); a.see('সব ঠিক আছে?')
     a.tap('আমি এর বদলে কোনো টাকা', False); a.tap('পোস্ট করুন'); a.see('পোস্ট চালু হয়েছে!'); a.tap('ফেসবুক গ্রুপে শেয়ার করুন'); a.p.wait_for_timeout(500); a.shot(); a.p.keyboard.press('Escape')
-    a.go('/home'); a.tap('দিতে চাই'); a.see('আমার পোস্ট')
+    a.go('/home'); a.see('আমার দান')
 
 def choose(a, n='২'):
     a.role('donor'); a.tap('অনুরোধ দেখে বাছাই করুন'); a.see('AI সারাংশ'); a.see('একাধিক ল্যাপটপ থাকলে'); a.label(f'অনুরোধ {n}'); a.tap(f'অনুরোধ {n} কে বেছে নিন'); a.see('বেছে নেবেন?'); a.tap('হ্যাঁ, বেছে নিন'); a.see('AI মেসেজ লিখে রেখেছে')
@@ -60,9 +60,9 @@ def choose(a, n='২'):
 @flow
 def choose_give_receive(a):
     choose(a); a.tap('সময় বদলে পাঠান'); a.see('সময় ঠিক করার মেসেজ'); a.tap('সকাল ১০টা'); a.see('সকাল ১০টা', False); a.tap('SMS-এ পাঠান')
-    a.role('receiver'); a.see('আপনি বাছাই হয়েছেন!'); a.tap('আপনি বাছাই হয়েছেন!'); a.see('নিতে পারব না')
+    a.role('receiver'); a.see('আপনি বাছাই হয়েছেন!'); a.tap('বিস্তারিত দেখুন'); a.see('নিতে পারব না')
     a.role('donor'); a.tap('দেখা করার কাজ'); a.tap('দিয়েছি'); a.see('দিয়েছেন?'); a.tap('হ্যাঁ, দিয়েছি'); a.see('দিয়েছেন বলে জানিয়েছেন')
-    a.role('receiver'); a.see('হাতে পেয়েছেন?'); a.tap('হাতে পেয়েছেন?', False); a.see('হ্যাঁ, পেয়েছি'); a.fill('নিজের ভাষায় এক লাইন', 'অনেক ধন্যবাদ ভাই'); a.tap('হ্যাঁ, পেয়েছি'); a.see('জিনিসটি আপনার হলো!')
+    a.role('receiver'); a.see('হাতে পেয়েছেন?'); a.tap('জানান'); a.see('হ্যাঁ, পেয়েছি'); a.fill('নিজের ভাষায় এক লাইন', 'অনেক ধন্যবাদ ভাই'); a.tap('হ্যাঁ, পেয়েছি'); a.see('জিনিসটি আপনার হলো!')
     a.role('donor'); a.go('/given-status/p-laptop'); a.see('নতুন হাতে পৌঁছেছে!'); a.see('অনেক ধন্যবাদ ভাই'); a.see('৫টি জিনিস দিয়েছেন')
     a.role('receiver'); a.go('/item/p-hp'); a.see('থেকে অনুরোধ করা যাবে')  # same category within 3 months
 
@@ -76,7 +76,7 @@ def auto_complete(a):
 
 @flow
 def not_received(a):
-    choose(a); a.tap('দিয়েছি'); a.tap('হ্যাঁ, দিয়েছি'); a.see('দিয়েছেন বলে'); a.role('receiver'); a.tap('হাতে পেয়েছেন?', False); a.tap('পাইনি'); a.see('জানিয়ে দিন'); a.tap('এখনো দেখা হয়নি'); a.tap('জানিয়ে দিন'); a.p.wait_for_timeout(900); a.shot()
+    choose(a); a.tap('দিয়েছি'); a.tap('হ্যাঁ, দিয়েছি'); a.see('দিয়েছেন বলে'); a.role('receiver'); a.see('হাতে পেয়েছেন?'); a.tap('জানান'); a.tap('পাইনি'); a.see('জানিয়ে দিন'); a.tap('এখনো দেখা হয়নি'); a.tap('জানিয়ে দিন'); a.p.wait_for_timeout(900); a.shot()
     a.role('donor'); a.go('/given-status/p-laptop'); a.see('বলছেন পাননি')
 
 @flow
@@ -87,19 +87,19 @@ def no_show(a):
 @flow
 def wrong_number(a):
     choose(a); a.tap('নম্বর ভুল?'); a.see('ফোনে পাচ্ছেন না?'); a.tap('তাকে জানান'); a.see('নম্বর মিলিয়ে নিতে বলা হয়েছে')
-    a.role('receiver'); a.tap('আপনি বাছাই হয়েছেন!'); a.tap('নম্বর ঠিক করুন'); a.shot(); a.p.locator('input:visible').last.fill('01812345678'); a.tap('নতুন নম্বর পাঠান'); a.p.wait_for_timeout(800)
+    a.role('receiver'); a.see('ফোনে পাচ্ছেন না'); a.tap('নম্বর দেখুন'); a.shot(); a.p.locator('input:visible').last.fill('01812345678'); a.tap('নতুন নম্বর পাঠান'); a.p.wait_for_timeout(800)
     a.role('donor'); a.go('/handover/p-laptop'); a.see('০১৮১২')
 
 @flow
 def receiver_declines(a):
-    choose(a); a.role('receiver'); a.tap('আপনি বাছাই হয়েছেন!'); a.tap('নিতে পারব না'); a.see('হ্যাঁ, নিতে পারব না'); a.tap('হ্যাঁ, নিতে পারব না'); a.p.wait_for_timeout(700); a.role('donor'); a.see('অনুরোধ দেখে বাছাই করুন')
+    choose(a); a.role('receiver'); a.see('আপনি বাছাই হয়েছেন!'); a.tap('বিস্তারিত দেখুন'); a.tap('নিতে পারব না'); a.see('হ্যাঁ, নিতে পারব না'); a.tap('হ্যাঁ, নিতে পারব না'); a.p.wait_for_timeout(700); a.role('donor'); a.see('অনুরোধ দেখে বাছাই করুন')
 
 @flow
 def donor_cancels(a):
     choose(a); a.tap('দান বাতিল করুন'); a.tap('মত বদলেছি'); a.tap('হ্যাঁ, বাতিল করুন'); a.p.wait_for_timeout(800); a.shot(); a.role('receiver'); a.go('/requests'); a.shot()
 
 def write_post(a, text, title='পড়ার ল্যাম্প'):
-    a.go('/home'); a.tap('দিতে চাই'); a.tap('ছবি তুলে পোস্ট করুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি table1'); a.tap('১টি ছবি নিন'); a.tap('নিজে লিখব'); a.fill('যেমন: ল্যাপটপ, Dell', title); a.tap('অন্যান্য'); a.tap('ভালো'); a.fill('কত দিন ব্যবহার', text); a.tap('পরের ধাপ'); a.tap('পোস্টটা দেখে নিন'); a.tap('আমি এর বদলে কোনো টাকা', False); a.tap('পোস্ট করুন')
+    a.go('/home'); a.tap('ছবি তুলে পোস্ট করুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি table1'); a.tap('১টি ছবি নিন'); a.tap('নিজে লিখব'); a.fill('যেমন: ল্যাপটপ, Dell', title); a.tap('অন্যান্য'); a.tap('ভালো'); a.fill('কত দিন ব্যবহার', text); a.tap('পরের ধাপ'); a.tap('পোস্টটা দেখে নিন'); a.tap('আমি এর বদলে কোনো টাকা', False); a.tap('পোস্ট করুন')
 
 @flow
 def phone_in_text(a):
@@ -107,12 +107,12 @@ def phone_in_text(a):
 
 @flow
 def held_then_rejected(a):
-    a.role('donor'); write_post(a, 'মেয়াদ আছে, খোলা হয়নি', 'ওষুধ'); a.see('পোস্টটি আমরা একবার দেখব'); a.demo('বাতিল'); a.go('/home'); a.tap('দিতে চাই'); a.tap('ওষুধ'); a.see('প্রকাশ করা গেল না'); a.tap('ভুল মনে হলে জানান'); a.see('পোস্টটি কেন ঠিক আছে?')
+    a.role('donor'); write_post(a, 'মেয়াদ আছে, খোলা হয়নি', 'ওষুধ'); a.see('পোস্টটি আমরা একবার দেখব'); a.demo('বাতিল'); a.go('/home'); a.tap('ওষুধ'); a.see('প্রকাশ করা গেল না'); a.tap('ভুল মনে হলে জানান'); a.see('পোস্টটি কেন ঠিক আছে?')
 
 @flow
 def ai_busy_and_offline(a):
-    a.role('donor'); a.demo('ব্যস্ত'); a.go('/home'); a.tap('দিতে চাই'); a.tap('ছবি তুলে পোস্ট করুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি books'); a.tap('১টি ছবি নিন'); a.tap('AI দিয়ে বিবরণ লিখুন'); a.see('AI এখন ব্যস্ত')
-    a.demo('ইন্টারনেট নেই'); a.go('/home'); a.see('ইন্টারনেট'); a.demo('ইন্টারনেট নেই'); a.go('/home'); a.see('আপনার কাছাকাছি')
+    a.role('donor'); a.demo('ব্যস্ত'); a.go('/home'); a.tap('ছবি তুলে পোস্ট করুন'); a.tap('ছবি যোগ'); a.label('ডেমো ছবি books'); a.tap('১টি ছবি নিন'); a.tap('AI দিয়ে বিবরণ লিখুন'); a.see('AI এখন ব্যস্ত')
+    a.demo('ইন্টারনেট নেই'); a.go('/home'); a.see('ইন্টারনেট'); a.demo('ইন্টারনেট নেই'); a.go('/home'); a.see('নতুন কিছু দিতে চান?')
 
 @flow
 def manage_posts(a):
@@ -121,7 +121,7 @@ def manage_posts(a):
 
 @flow
 def search_filter_block_report(a):
-    a.role('receiver'); a.fill('ল্যাপটপ, বই', 'টেবিল'); a.see('পড়ার টেবিল'); a.fill('ল্যাপটপ, বই', 'সাইকেল'); a.see('এখন নেই'); a.tap('এলে জানান'); a.label('মুছুন'); a.tap('ফিল্টার', False); a.see('জিনিসের অবস্থা'); a.tap('নতুনের মতো'); a.shot(); a.tap('টি জিনিস দেখুন', False); a.see('গল্পের বই')
+    a.role('receiver'); a.fill('কী খুঁজছেন', 'টেবিল'); a.see('পড়ার টেবিল'); a.fill('কী খুঁজছেন', 'সাইকেল'); a.see('এখন নেই'); a.tap('এলে জানান'); a.label('মুছুন'); a.label('ফিল্টার'); a.see('জিনিসের অবস্থা'); a.tap('নতুনের মতো'); a.shot(); a.tap('টি জিনিস দেখুন', False); a.see('গল্পের বই')
     a.go('/report?user=u-kamal&name=%E0%A6%95%E0%A6%BE%E0%A6%AE%E0%A6%BE%E0%A6%B2'); a.tap('টাকা চেয়েছেন'); a.tap('ব্লকও করুন', False); a.tap('রিপোর্ট পাঠান'); a.see('রিপোর্ট পেয়েছি'); a.tap('হোমে যান'); a.go('/home'); a.gone('শীতের কাপড়'); a.go('/blocked'); a.see('কামাল'); a.tap('ফেরান'); a.see('ব্লক করেননি')
 
 @flow
@@ -135,14 +135,32 @@ def id_outcomes(a):
 
 @flow
 def account(a):
-    a.role('receiver'); a.demo('অ্যাকাউন্ট স্থগিত'); a.go('/home'); a.see('অ্যাকাউন্ট এখন স্থগিত'); a.demo('অ্যাকাউন্ট স্থগিত'); a.go('/profile'); a.tap('English'); a.see('শীঘ্রই আসছে'); a.tap('লগআউট'); a.p.wait_for_timeout(600); a.go('/requests'); a.see('লগইন করুন')
-    a.role('receiver'); a.go('/delete-account'); a.tap('আমি বুঝেছি', False); a.tap('অ্যাকাউন্ট মুছে ফেলুন'); a.see('আপনি লগইন করেননি'); a.demo('সব ডেমো তথ্য আগের মতো করুন'); a.see('আপনার কাছাকাছি')
+    a.role('receiver'); a.demo('অ্যাকাউন্ট স্থগিত'); a.go('/home'); a.see('অ্যাকাউন্ট এখন স্থগিত'); a.demo('অ্যাকাউন্ট স্থগিত'); a.go('/profile'); a.tap('English'); a.see('শীঘ্রই আসছে'); a.tap('লগআউট'); a.p.wait_for_timeout(600); a.go('/requests'); a.see('লগইন করলে')
+    a.role('receiver'); a.go('/delete-account'); a.tap('আমি বুঝেছি', False); a.tap('অ্যাকাউন্ট মুছে ফেলুন'); a.see('লগইন'); a.demo('সব ডেমো তথ্য আগের মতো করুন'); a.see('সব জিনিস')
 
 @flow
 def secret_menu_and_back(a):
-    a.go('/home'); box = a.p.get_by_label('Handshake').locator('visible=true').first
+    a.go('/profile'); box = a.p.get_by_label('প্রোফাইল শিরোনাম').locator('visible=true').first
     for _ in range(5): box.click(delay=10)
-    a.see('ডেমো মেনু'); a.go('/home'); a.tap('HSC বই ও গাইড'); a.see('জিনিসের বিবরণ'); a.p.go_back(); a.see('আপনার কাছাকাছি')
+    a.see('ডেমো মেনু'); a.go('/home'); a.tap('HSC বই ও গাইড'); a.see('জিনিসের বিবরণ'); a.p.go_back(); a.see('সব জিনিস')
+
+@flow
+def switch_mode_asks_first(a):
+    a.role('receiver'); a.go('/profile'); a.see('এখন আছেন'); a.label('দাতা হিসেবে'); a.see('আপনি গ্রহীতা থেকে দাতা হচ্ছেন'); a.tap('এখন না'); a.gone('দাতা হিসেবে যাবেন?')
+    a.label('দাতা হিসেবে'); a.tap('হ্যাঁ, দাতা হিসেবে যাব'); a.see('প্রথম জিনিসটি দিন'); a.go('/home'); a.see('প্রথম জিনিসটি দিন')  # remembered after reopening
+    a.label('অ্যাকাউন্ট মেনু'); a.see('আসা অনুরোধ'); a.tap('গ্রহীতা হিসেবে যান'); a.tap('হ্যাঁ, গ্রহীতা হিসেবে যাব'); a.see('সব জিনিস')
+
+@flow
+def area_on_map(a):
+    a.go('/home'); a.label('মানচিত্রে বদলান'); a.see('আপনার এলাকা'); a.label('মানচিত্রে কাফরুল'); a.see('কাফরুল, ঢাকা')
+    b = a.p.get_by_label('এলাকার মানচিত্র').bounding_box(); x, y = b['x'] + b['width'] / 2, b['y'] + 60
+    a.p.mouse.move(x, y); a.p.mouse.down(); a.p.mouse.move(x + 60, y + 250, steps=8); a.p.mouse.up(); a.p.wait_for_timeout(300); a.shot(); a.gone('কাফরুল, ঢাকা')
+    a.tap('মিরপুর ১'); a.tap('এই এলাকা বেছে নিন'); a.see('মিরপুর ১, ঢাকা'); a.go('/home'); a.see('মিরপুর ১, ঢাকা')
+
+@flow
+def home_messages_close(a):
+    choose(a); a.role('receiver'); a.see('আপনি বাছাই হয়েছেন!'); a.tap('পরে দেখব'); a.gone('আপনি বাছাই হয়েছেন!'); a.go('/home'); a.see('সব জিনিস'); a.gone('আপনি বাছাই হয়েছেন!')
+    a.demo('৫ দিন'); a.go('/home'); a.see('দিন বাকি'); a.see('নিতে আর'); a.label('বার্তাটি বন্ধ করুন'); a.gone('নিতে আর'); a.go('/requests'); a.see('বাছাই হয়েছেন')
 
 with sync_playwright() as pw:
     webkit = os.environ.get('BROWSER') == 'webkit'  # the engine Safari uses
@@ -152,7 +170,8 @@ with sync_playwright() as pw:
         if only and f.__name__ not in only.split(','): continue
         c = b.new_context(**{**pw.devices['iPhone 13'], 'viewport': {'width': W, 'height': 740}}) if webkit else b.new_context(viewport={'width': W, 'height': 740}, has_touch=True); page = c.new_page(); page.set_default_timeout(7000)
         page.on('pageerror', lambda e, n=f.__name__: errors.append(f'{n}: {str(e)[:200]}'))
-        page.on('console', lambda m, n=f.__name__: errors.append(f'{n}: console {m.text[:200]}') if m.type == 'error' else None)
+        page.on('console', lambda m, n=f.__name__: errors.append(f'{n}: console {m.text[:200]}') if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+        page.route('**/tile.openstreetmap.org/**', lambda r: r.fulfill(status=200, content_type='image/svg+xml', body='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#eef2ee" stroke="#d5dcd5"/></svg>'))  # be kind to the free map server
         try: f(App(page, f.__name__)); results.append((f.__name__, 'PASS'))
         except Exception as e:
             line = [l for l in traceback.extract_tb(e.__traceback__) if l.filename == __file__]

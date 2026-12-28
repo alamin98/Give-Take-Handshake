@@ -55,7 +55,7 @@ Figma project: https://www.figma.com/design/9rEftMLOu8BNDX3C1wp3v9/GIve-and-Take
 
 - **iPhone / any browser:** https://alamin98.github.io/Give-Take-Handshake/ (Safari: Share, then Add to Home Screen)
 - **Android:** [download the APK](https://github.com/alamin98/Give-Take-Handshake/releases/latest/download/Handshake-prototype.apk)
-- **Demo menu:** tap the logo or avatar at the top of the home screen 5 times quickly. Switch between guest, receiver and donor, move time forward, or reset.
+- **Demo menu:** open the profile page and tap its title (প্রোফাইল) 5 times quickly. Switch between guest, receiver and donor, move time forward, or reset.
 - **What is mocked, and what differs from Figma:** [docs/PROTOTYPE.md](docs/PROTOTYPE.md)
 
 ## Run it
@@ -80,7 +80,8 @@ _Last updated: 28 December 2026. If the chat with Claude is lost, start a new on
 1. Figma design ar business idea puro review kora hoyeche.
 2. Figma-te design fix kora hoyeche: page-e notun section **V3.2 · Fixes before coding** (41 screen) ar admin-er jonno **V4.1 · Admin fixes before coding** (8 frame).
 3. Donor ar receiver-er puro clickable app banano hoyeche. Shob data nokol (demo).
-4. iPhone/browser link ar Android APK dutoi chalu. Code push korlei GitHub nije test kore, notun link ar APK banay.
+4. Owner phone-e test korar por update (v0.2, 28 December): Figma **V3.3** home, splash-er shade ar logo animation, map theke area bachai, phone onujayi boro/choto hoya font ar icon, Bangla/English alada font, donor/receiver bodlanor age confirmation, home-er message close kora jay.
+5. iPhone/browser link ar Android APK dutoi chalu. Code push korlei GitHub nije test kore, notun link ar APK banay.
 
 ### Fixed decisions (do not change without asking the owner)
 
@@ -90,11 +91,13 @@ _Last updated: 28 December 2026. If the chat with Claude is lost, start a new on
 - Every receiver verifies an ID once. The aim is to stop fraud and people reselling what they were given. Donors do not need an ID.
 - AI is the first reviewer. Clean posts go live at once, doubtful ones wait for a person, AI never makes the final refusal. The team checks now and then.
 - Exact addresses are never shown. Name and phone are shown only after selection.
+- The home page follows Figma V3.3. Donor or receiver is chosen on the welcome page, not on home. Changing it from the profile or account menu always asks for confirmation.
+- Bangla text uses Baloo Da 2 and English text uses Bricolage Grotesque. The code does this by itself.
 - Admin panel comes after the app.
 
 ### Next steps, in order
 
-1. **Owner:** try the app on a real iPhone and a real Android phone and list what to change.
+1. **Owner:** try v0.2 on the phone and list what to change.
 2. Fix that feedback.
 3. Update the wording in Figma V3.2 to match two later decisions: ID for all receivers, and AI as first reviewer instead of volunteers.
 4. Build the admin panel prototype from Figma V4.1.

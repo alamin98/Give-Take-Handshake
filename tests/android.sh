@@ -10,11 +10,14 @@ link() { adb shell am start -W -a android.intent.action.VIEW -d "'handshake:///$
 adb install -r "$1"
 adb logcat -c
 adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
+sleep 2; for n in a b c d; do adb exec-out screencap -p > "$OUT/0-splash-$n.png"; done
 sees 'জিনিস দেখি'; shot 1-welcome
-link home; sees 'আপনার কাছাকাছি'; shot 2-home
+link home; sees 'সব জিনিস'; shot 2-home
 link item/p-laptop; sees 'জিনিসের বিবরণ'; shot 3-item
-adb shell input keyevent KEYCODE_BACK; sees 'আপনার কাছাকাছি'; shot 4-after-back
-link demo; sees 'ডেমো মেনু'; shot 5-demo
+adb shell input keyevent KEYCODE_BACK; sees 'সব জিনিস'; shot 4-after-back
+link profile; sees 'এখন আছেন'; shot 5-profile
+link demo; sees 'ডেমো মেনু'; shot 7-demo
+link area; sees 'এই এলাকা বেছে নিন'; shot 6-map 8
 adb shell pidof $PKG
 adb logcat -d > $OUT/logcat.txt
 if grep -E 'FATAL EXCEPTION|ReactNativeJS.*(TypeError|ReferenceError)' $OUT/logcat.txt; then echo 'App crashed'; exit 1; fi
