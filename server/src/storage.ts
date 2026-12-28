@@ -35,3 +35,14 @@ export function s3Storage(): Storage {
   };
 }
 export const thumbOf = (key: string) => key.replace(/\.jpg$/, '_s.jpg');
+
+/** Uploads, reads and deletes a tiny file the same way the app does, and checks that ID photos stay private. */
+export async function checkStorage(s: Storage) {
+  const body = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]), key = 'check/ping.jpg', out: Record<string, unknown> = {};
+  for (const bucket of ['items', 'ids'] as const) {
+    const slot = await s.putUrl(bucket, key); out[`${bucket}_put`] = (await fetch(slot.url, { method: 'PUT', headers: slot.headers, body })).status; out[`${bucket}_stat`] = (await s.stat(bucket, key))?.size ?? null;
+  }
+  const open = s.publicUrl(key); out.items_open = (await fetch(open)).status; out.ids_open = (await fetch(open.replace('/items/', '/ids/'))).status; out.ids_signed = (await fetch(await s.getUrl('ids', key))).status;
+  await s.remove('items', [key]); await s.remove('ids', [key]);
+  return { ok: out.items_put === 200 && out.ids_put === 200 && out.items_open === 200 && (out.ids_open as number) >= 400 && out.ids_signed === 200, at: open, ...out };
+}

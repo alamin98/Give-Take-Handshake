@@ -6,7 +6,7 @@ import { one } from './db.ts';
 import { env } from './env.ts';
 import { Fail, HTTP } from './errors.ts';
 
-export function createApp(deps: Deps, verify: Verify) {
+export function createApp(deps: Deps & { checkStorage?: () => Promise<{ ok: boolean }> }, verify: Verify) {
   const app = new Hono(), hits = new Map<string, { n: number; t: number }>();
   /** A simple brake per running copy: 120 calls a minute for one person or address. */
   const slow = (key: string) => { const t = Date.now(), h = hits.get(key); if (!h || t - h.t > 60_000) { if (hits.size > 5000) hits.clear(); hits.set(key, { n: 1, t }); return false; } return ++h.n > 120; };
@@ -30,7 +30,7 @@ export function createApp(deps: Deps, verify: Verify) {
     return c.json({ data: (await call.run({ ...deps, who, me } as Ctx & { me: NonNullable<Ctx['me']> }, x.data)) ?? null });
   });
   // Neon removes this header from outside calls, so only its own timer can reach the job.
-  app.post('/jobs/hourly', async (c) => { if (!c.req.header('x-neon-trigger-invocation-id')) throw new Fail('not_found'); const r = await hourly(deps); console.log('hourly', r); return c.json(r); });
+  app.post('/jobs/hourly', async (c) => { if (!c.req.header('x-neon-trigger-invocation-id')) throw new Fail('not_found'); const r = await hourly(deps); console.log('hourly', r); if (deps.checkStorage) await deps.checkStorage().then((x) => (x.ok ? console.log : console.error)('storage', JSON.stringify(x)), (e) => console.error('storage', e)); return c.json(r); });
 
   app.notFound((c) => c.json({ error: { code: 'not_found', message: 'not_found' } }, 404));
   app.onError((e, c) => {
