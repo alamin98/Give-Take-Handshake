@@ -1,7 +1,6 @@
 /**
- * The only contract the screens know about.
- * Today `mock/` implements it. Later a Firebase + Neon implementation of `Services`
- * can be exported from `services/index.ts` instead, without touching any screen.
+ * The only contract the screens know about. `live/` talks to the real server (server/),
+ * `mock/` is the demo with made-up data. `services/index.ts` picks one.
  */
 export type Category = 'laptop' | 'book' | 'furniture' | 'clothes' | 'other';
 export type Condition = 'new' | 'good' | 'fair' | 'repair';
@@ -10,7 +9,7 @@ export type IdStatus = 'none' | 'pending' | 'approved' | 'unreadable' | 'rejecte
 
 export interface User {
   id: string; name: string; area: string; phone?: string; whatsapp?: boolean;
-  idStatus: IdStatus; suspended?: boolean; given: number; noShows: number; blockedUntil?: number;
+  idStatus: IdStatus; suspended?: boolean; given: number; noShows: number; blockedUntil?: number; admin?: boolean;
   received: { postId: string; category: Category; at: number }[];
 }
 export type PostStatus =
@@ -43,7 +42,7 @@ export type RequestGate = { ok: true } | { ok: false; why: 'login' | 'phone' | '
 export interface Draft { id?: string; photos: PhotoRef[]; title: string; category?: Category; condition?: Condition; description: string; included: string[]; answers: Record<string, string>; times: string[]; pickupDays: number; area: string; writtenBy: 'ai' | 'me' }
 export interface AiDraft { title: string; category: Category; condition: Condition; description: string; included: string[]; questions: { id: string; q: string; options: string[] }[] }
 export interface FeedQuery { text?: string; categories?: Category[]; conditions?: Condition[]; area?: string; maxKm?: number; sort?: 'near' | 'new' }
-export class ServiceError extends Error { constructor(public code: 'offline' | 'ai_busy' | 'not_found' | 'not_allowed', msg?: string) { super(msg ?? code); } }
+export class ServiceError extends Error { constructor(public code: 'offline' | 'ai_busy' | 'not_found' | 'not_allowed' | 'too_many' | 'cancelled' | 'server', msg?: string) { super(msg ?? code); } }
 
 export interface Services {
   /** Called after any change so open screens can reload. Returns an unsubscribe function. */
@@ -51,8 +50,9 @@ export interface Services {
   now(): number;
   auth: {
     me(): Promise<User | null>;
-    accounts(): Promise<User[]>;
-    signInWithGoogle(accountId: string): Promise<User>;
+    /** Demo only: made-up accounts to pick from. */
+    accounts?(): Promise<User[]>;
+    signInWithGoogle(demoAccountId?: string): Promise<User>;
     signOut(): Promise<void>;
     savePhone(phone: string, whatsapp: boolean): Promise<void>;
     saveArea(area: string): Promise<void>;
@@ -92,12 +92,13 @@ export interface Services {
     noShow(postId: string, next: 'choose' | 'repost'): Promise<void>;
     replyNoShow(requestId: string, answer: string, note: string): Promise<void>;
     giveUp(requestId: string): Promise<void>;
-    contact(postId: string): Promise<{ name: string; phone: string; area: string }>;
+    contact(postId: string): Promise<{ name: string; phone: string; area: string; whatsapp?: boolean }>;
   };
   ai: {
     describe(photos: PhotoRef[]): Promise<AiDraft>;
     rewrite(text: string, how: 'shorter' | 'simpler' | 'longer' | 'again'): Promise<string>;
-    fromVoice(): Promise<{ heard: string; text: string }>;
+    /** Demo only for now. */
+    fromVoice?(): Promise<{ heard: string; text: string }>;
     summary(postId: string): Promise<string>;
   };
   notices: { list(): Promise<Notice[]>; unread(): Promise<number>; markRead(id?: string): Promise<void>; remind(what: string): Promise<void> };
@@ -108,8 +109,17 @@ export interface Services {
     unblock(userId: string): Promise<void>;
     appeal(what: string, text: string): Promise<void>;
   };
+  /** For the team. The server refuses everyone else. */
+  admin?: { queue(): Promise<AdminQueue>; decide(what: 'decideId' | 'decidePost' | 'decideDispute' | 'closeReport' | 'closeAppeal', x: object): Promise<void> };
   /** Prototype only. A real backend leaves this undefined and the demo menu disappears. */
   demo?: DemoService;
+}
+export interface AdminQueue {
+  ids: { id: string; kind: 'student' | 'nid'; name: string; at: number; photo: string }[];
+  posts: Post[];
+  disputes: { id: string; reply: string | null; title: string; donor: string; donor_phone: string | null; receiver: string; receiver_phone: string | null }[];
+  reports: { id: string; reason: string; note: string; target: string | null; suspended: boolean | null; title: string | null; total: number }[];
+  appeals: { id: string; what: string; text: string; name: string; suspended: boolean }[];
 }
 export interface DemoSettings { ai: 'auto' | 'hold' | 'busy'; id: 'approve' | 'unreadable' | 'reject' | 'pending'; offline: boolean; slow: boolean }
 export interface DemoService {

@@ -1,6 +1,8 @@
+import { isLive } from '@/config';
+import { liveServices } from './live';
 import { mockServices } from './mock';
 import type { Services } from './types';
 
-/** Swap this one line for the Firebase + Neon implementation later. */
-export const services: Services = mockServices;
+/** The real backend when it is configured (src/config.ts), otherwise the demo with made-up data. */
+export const services: Services = isLive ? liveServices : mockServices;
 export * from './types';

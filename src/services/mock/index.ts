@@ -129,7 +129,7 @@ export const mockServices: Services = {
   auth: {
     me: async () => { const d = await load(); return JSON.parse(JSON.stringify(d.users.find((u) => u.id === d.meId) ?? null)); },
     accounts: async () => { const d = await load(); return d.users.filter((u) => [SABINA, RAHIM, NEW].includes(u.id)); },
-    signInWithGoogle: (id) => write((d) => { d.meId = id; return meOf(d); }, 700),
+    signInWithGoogle: (id) => write((d) => { d.meId = id ?? NEW; return meOf(d); }, 700),
     signOut: () => write((d) => { d.meId = null; }),
     savePhone: (phone, whatsapp) => write((d) => { const u = meOf(d); u.phone = phone; u.whatsapp = whatsapp; }),
     saveArea: (area) => write((d) => { meOf(d).area = area; }),

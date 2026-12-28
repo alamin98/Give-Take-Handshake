@@ -32,3 +32,5 @@ export const whenBn = (t: number, now: number) => {
 };
 export const nextMonthStart = (now: number) => { const d = new Date(now); return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime(); };
 export const phoneBn = (p: string) => bn(p.length === 11 ? `${p.slice(0, 5)}-${p.slice(5)}` : p);
+/** "Mitu-এর", "রহিমের": a Bangla ending cannot join a name written in Latin letters. */
+export const ofBn = (name: string) => (/[ঀ-৿]$/.test(name) ? (/[া-ৌ]$/.test(name) ? `${name}র` : `${name}ের`) : `${name}-এর`);
