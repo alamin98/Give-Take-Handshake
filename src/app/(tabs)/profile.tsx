@@ -28,6 +28,7 @@ export default function Profile() {
     <Screen header={head} gap={18}>
       <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><Avatar name={me.name} size={54} /><View style={{ flex: 1 }}><T v="h3" lines={1}>{me.name}</T><T v="caption" c={color.text2}>{ID[me.idStatus]}{l.data ? ` · এ মাসে পেয়েছেন ${bn(l.data.month)}/${bn(l.data.monthMax)}` : ''}</T></View>{me.idStatus === 'approved' && <Icon name="shield" c={color.textSuccess} />}</Card>
       <ModeSwitch />
+      {me.admin && <Group title="টিম"><Row plain icon="shield" title="রিভিউ করুন" sub="আইডি, পোস্ট, রিপোর্ট" onPress={() => router.push('/admin')} /></Group>}
       <Group title="দান"><Row plain icon="gift" title="জিনিস দান করুন" sub="ছবি তুলে পোস্ট করুন" onPress={() => startPost(me)} /><Row plain icon="box" title="আমার দান" sub={me.given ? `${bn(me.given)}টি দিয়েছেন · পোস্ট ও অনুরোধ দেখুন` : 'পোস্ট ও অনুরোধ দেখুন'} onPress={() => router.push('/my-gives')} /></Group>
       <Group title="অ্যাকাউন্ট">
         <Row plain icon="clock" title="আমার সীমা" sub={l.data ? `অপেক্ষায় ${bn(l.data.pending)}/${bn(l.data.pendingMax)}` : '…'} onPress={() => router.push('/limits')} /><Row plain icon="pin" title="আমার এলাকা" sub={`${f.area}, ঢাকা`} onPress={() => router.push('/area')} />
