@@ -13,14 +13,14 @@ jobs:
       EXPO_BASE_URL: /${{ github.event.repository.name }}
       EXPO_PUBLIC_WEB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       EXPO_NO_TELEMETRY: 1
-      EXPO_PUBLIC_DEMO: 1
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run build:web
+      - name: Build the demo, which has made-up data to test with
+        run: EXPO_PUBLIC_DEMO=1 npm run build:web
       - name: Click through every flow at 360px
         run: |
           pip install -q playwright
@@ -35,6 +35,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: safari-screens, path: safari/ }
+      - name: Build the real app
+        run: npm run build:web -- --clear
       - name: Publish to the gh-pages branch
         run: |
           cd dist && git init -q -b gh-pages && git add -A

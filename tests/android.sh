@@ -13,10 +13,9 @@ adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 >/dev/null
 sleep 2; for n in a b c d; do adb exec-out screencap -p > "$OUT/0-splash-$n.png"; done
 sees 'জিনিস দেখি'; shot 1-welcome
 link home; sees 'সব জিনিস'; shot 2-home
-link item/p-laptop; sees 'জিনিসের বিবরণ'; shot 3-item
+link login; sees 'Google দিয়ে চালিয়ে যান'; shot 3-login
 adb shell input keyevent KEYCODE_BACK; sees 'সব জিনিস'; shot 4-after-back
-link profile; sees 'এখন আছেন'; shot 5-profile
-link demo; sees 'ডেমো মেনু'; shot 7-demo
+link rules; sees 'আপনার তথ্য'; shot 5-rules
 link area; sees 'এই এলাকা বেছে নিন'; shot 6-map 8
 adb shell pidof $PKG
 adb logcat -d > $OUT/logcat.txt

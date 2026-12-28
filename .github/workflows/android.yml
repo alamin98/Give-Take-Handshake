@@ -14,7 +14,6 @@ jobs:
     env:
       EXPO_PUBLIC_WEB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       EXPO_NO_TELEMETRY: 1
-      EXPO_PUBLIC_DEMO: 1
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -27,8 +26,8 @@ jobs:
       - name: Build
         run: |
           cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a,x86_64 --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk ../Handshake-prototype.apk
-          ls -lh ../Handshake-prototype.apk
+          cp app/build/outputs/apk/release/app-release.apk ../Handshake.apk
+          ls -lh ../Handshake.apk
       - name: Allow the emulator to use KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -40,13 +39,13 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          script: bash tests/android.sh Handshake-prototype.apk
+          script: bash tests/android.sh Handshake.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-check, path: android-check/ }
       - name: Release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          gh release create "prototype-${{ github.run_number }}" Handshake-prototype.apk android-check/*.png --target "$GITHUB_SHA" --latest \
-            --title "Handshake prototype ${{ github.run_number }}" \
-            --notes "Clickable prototype with made-up data. Download Handshake-prototype.apk on an Android phone and open it. The screenshots are from the emulator check of this same file."
+          gh release create "app-${{ github.run_number }}" Handshake.apk android-check/*.png --target "$GITHUB_SHA" --latest \
+            --title "Handshake ${{ github.run_number }}" \
+            --notes "The real app, connected to the live server. For testing: it is not signed for the Play Store yet. Download Handshake.apk on an Android phone and open it. The screenshots are from the emulator check of this same file."

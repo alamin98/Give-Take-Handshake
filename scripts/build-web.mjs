@@ -3,7 +3,7 @@ import { execSync } from 'node:child_process';
 import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 
 const base = process.env.EXPO_BASE_URL || '', out = process.env.OUT_DIR || 'dist';
-execSync('npx expo export --platform web --output-dir ' + out, { stdio: 'inherit' });
+execSync('npx expo export --platform web --output-dir ' + out + (process.argv.includes('--clear') ? ' --clear' : ''), { stdio: 'inherit' });
 writeFileSync(`${out}/index.html`, readFileSync(`${out}/index.html`, 'utf8').replaceAll('%BASE%', base));
 copyFileSync(`${out}/index.html`, `${out}/404.html`); // direct links and refresh on GitHub Pages
 writeFileSync(`${out}/.nojekyll`, '');

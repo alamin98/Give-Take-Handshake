@@ -3,7 +3,7 @@
     "name": "Handshake",
     "slug": "handshake",
     "scheme": "handshake",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.givetake.handshake",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "backgroundColor": "#0b7567",
         "foregroundImage": "./assets/icon-foreground.png"
