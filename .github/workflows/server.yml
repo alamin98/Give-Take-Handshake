@@ -1,0 +1,37 @@
+name: Server
+on:
+  push:
+    branches: [main]
+    paths: ['server/**', '.github/workflows/server.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: server
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      NEON_PROJECT_ID: muddy-queen-66364467
+      NEON_BRANCH: br-lucky-meadow-bs0qcd4b
+    defaults: { run: { working-directory: server } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: server/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Update the database
+        env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}" }
+        run: |
+          test -n "$NEON_API_KEY" || { echo "::error::The NEON_API_KEY secret is missing"; exit 1; }
+          DATABASE_URL=$(npx --yes neon@9.25.0 connection-string "$NEON_BRANCH" --project-id "$NEON_PROJECT_ID")
+          echo "::add-mask::$DATABASE_URL"
+          DATABASE_URL="$DATABASE_URL" npm run -s migrate
+      - name: Deploy
+        env: { NEON_API_KEY: "${{ secrets.NEON_API_KEY }}", GEMINI_API_KEY: "${{ secrets.GEMINI_API_KEY }}" }
+        run: |
+          npx --yes neon@9.25.0 functions deploy api --src dist --no-bundle --project-id "$NEON_PROJECT_ID" --branch "$NEON_BRANCH" \
+            --config-var FIREBASE_PROJECT_ID=handshake-givetake --config-var ALLOWED_ORIGINS=https://alamin98.github.io \
+            ${GEMINI_API_KEY:+--env "GEMINI_API_KEY=$GEMINI_API_KEY"}
