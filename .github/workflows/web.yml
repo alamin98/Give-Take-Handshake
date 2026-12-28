@@ -5,10 +5,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: web
+concurrency: { group: web, cancel-in-progress: true }
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       EXPO_BASE_URL: /${{ github.event.repository.name }}
       EXPO_PUBLIC_WEB_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
