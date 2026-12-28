@@ -1,4 +1,6 @@
-# Clickable prototype
+# The demo build
+
+This page is about the demo (`EXPO_PUBLIC_DEMO=1`), which the tests use. The published app uses the real server; see the README.
 
 ## Still mocked
 
@@ -52,6 +54,6 @@ The comparison was made by eye against saved Figma screenshots of the main scree
 
 ```sh
 pip install playwright
-npm run build:web && python3 tests/serve.py 8099 &
+EXPO_PUBLIC_DEMO=1 npm run build:web && python3 tests/serve.py 8099 &
 python3 tests/flows.py 360
 ```
