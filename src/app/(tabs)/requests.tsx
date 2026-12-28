@@ -30,7 +30,7 @@ export default function Requests() { return useMode() === 'give' ? <Incoming /> 
 function Incoming() {
   const { data: me } = useMe(), q = useQuery(async () => (me ? (await services.posts.mine()).filter((p) => p.requestCount && !['completed', 'expired', 'rejected'].includes(p.status)) : []), [me?.id]);
   const head = <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}><T v="h2" role="header">আসা অনুরোধ</T></View>;
-  if (q.error && !q.data) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
+  if (q.error && !(Array.isArray(q.data) ? q.data.length : q.data)) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
   if (me === undefined || !q.data) return <Screen header={head}><Skeleton h={130} r={16} /><Skeleton h={130} r={16} /></Screen>;
   if (!q.data.length) return <Screen header={head} center><Circle icon="inbox" tone="brand" /><H center>এখনো কোনো অনুরোধ আসেনি</H><P center>আপনার জিনিস কেউ চাইলে এখানে দেখাবে, সেখান থেকেই একজনকে বেছে নেবেন।</P><Btn title="জিনিস দান করুন" onPress={() => startPost(me)} /></Screen>;
   return <Screen header={head}>{q.data.map((p) => <MyPost key={p.id} p={p} />)}</Screen>;
@@ -40,7 +40,7 @@ function Mine() {
   const q = useQuery(async () => (me ? { list: (await services.requests.mine()) as R[], limits: await services.requests.limits() } : null), [me?.id]);
   const head = <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}><T v="h2" role="header">আমার অনুরোধ</T></View>;
   if (me === null) return <Screen header={head} center cta={<Btn title="লগইন করুন" onPress={() => router.push('/login?intent=want')} />}><Circle icon="inbox" tone="brand" /><H center>লগইন করলে অনুরোধ দেখবেন</H><P center>কোনটা অপেক্ষায়, কোনটায় বাছাই হয়েছেন, সব এক জায়গায়।</P></Screen>;
-  if (q.error && !q.data) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
+  if (q.error && !(Array.isArray(q.data) ? q.data.length : q.data)) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
   if (!q.data) return <Screen header={head}><Skeleton h={76} r={16} /><Skeleton h={130} r={16} /><Skeleton h={130} r={16} /></Screen>;
   const { list, limits } = q.data, on = list.filter((r) => ACTIVE.includes(r.status)), off = list.filter((r) => !ACTIVE.includes(r.status)), shown = done ? off : on;
   if (!list.length) return <Screen header={head} center><Circle icon="inbox" tone="brand" /><H center>এখনো কোনো অনুরোধ নেই</H><P center>পছন্দের জিনিস খুঁজে “নিতে চাই” চাপুন, অনুরোধ এখানে দেখাবে।</P><Btn title="জিনিস দেখুন" onPress={() => router.navigate('/home')} /></Screen>;

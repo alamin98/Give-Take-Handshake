@@ -45,7 +45,7 @@ function Hero({ first, onPress }: { first: boolean; onPress: () => void }) {
 export function Giving({ me }: { me?: User | null }) {
   const mine = useQuery(async () => (me ? services.posts.mine() : []), [me?.id]), hidden = useHidden();
   if (me === undefined || mine.loading) return <><Skeleton h={180} r={20} /><Skeleton h={110} r={16} /><Skeleton h={110} r={16} /></>;
-  if (mine.error && !mine.data) return <ProblemCard error={mine.error} retry={mine.retry} />;
+  if (mine.error && !mine.data?.length) return <ProblemCard error={mine.error} retry={mine.retry} />;
   const posts = mine.data ?? [], thanks = `thanks:${me?.id}:${me?.given}`;
   if (!posts.length) return <><Hero first onPress={() => startPost(me)} /><Card><T v="bodyStrong">যেভাবে হবে</T><Num n="১">ছবি তুলুন</Num><Num n="২">AI বিবরণ লিখবে, আপনি দেখে নেবেন</Num><Num n="৩">অনুরোধ থেকে নিজেই একজনকে বেছে নিন</Num></Card></>;
   const live = posts.filter((p) => !['completed', 'expired', 'rejected'].includes(p.status));
