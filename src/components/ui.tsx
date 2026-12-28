@@ -2,15 +2,28 @@ import React, { ReactNode, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Image, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleProp, StyleSheet, Text, TextInput, TextInputProps, TextStyle, View, ViewStyle } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { color, radius, shadow, type } from '@/theme/tokens';
+import { color, font, latinOf, MAX_FONT_SCALE, radius, shadow, shadowLg, shadowSm, type } from '@/theme/tokens';
 import { ServiceError } from '@/services';
 import { onToast } from '@/state/toast';
 import { Icon, IconName } from './Icon';
 
 type Variant = keyof typeof type;
-export function T({ v = 'body', c = color.text, center, style, children, lines, role }: { v?: Variant; c?: string; center?: boolean; style?: StyleProp<TextStyle>; children: ReactNode; lines?: number; role?: 'header' }) {
-  return <Text role={role === 'header' ? 'heading' : undefined} numberOfLines={lines} style={[type[v], { color: c }, center && { textAlign: 'center' }, style]}>{children}</Text>;
+const LATIN = /([A-Za-z][A-Za-z0-9+@._'’-]*(?:[ ,&/()-]+[A-Za-z0-9+@._'’-]+)*)/;
+/** Bangla stays in Baloo Da 2; every English run inside it is set in Bricolage Grotesque automatically. */
+function mixed(children: ReactNode, family: string, size: number): ReactNode {
+  const list = React.Children.toArray(children);
+  if (!list.every((x) => typeof x === 'string' || typeof x === 'number')) return children;
+  const parts = list.join('').split(LATIN);
+  if (parts.length === 1) return children;
+  const style = { fontFamily: latinOf[family] ?? family, fontSize: size * 0.95 };
+  return parts.map((x, i) => (i % 2 ? <Text key={i} style={style}>{x}</Text> : x));
 }
+export function T({ v = 'body', c = color.text, center, style, children, lines, role }: { v?: Variant; c?: string; center?: boolean; style?: StyleProp<TextStyle>; children: ReactNode; lines?: number; role?: 'header' }) {
+  const size = StyleSheet.flatten(style)?.fontSize ?? type[v].fontSize;
+  return <Text role={role === 'header' ? 'heading' : undefined} numberOfLines={lines} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[type[v], { color: c }, center && { textAlign: 'center' }, style]}>{mixed(children, type[v].fontFamily, size)}</Text>;
+}
+/** A text box holds one font, so it follows what is typed. */
+export const typed = (v?: string) => ({ fontFamily: v && /[A-Za-z]/.test(v) && !/[\u0980-\u09ff]/.test(v) ? font.en : font.bn });
 export const H = ({ children, center }: { children: ReactNode; center?: boolean }) => <T v="h2" center={center} role="header">{children}</T>;
 export const P = ({ children, center }: { children: ReactNode; center?: boolean }) => <T c={color.text2} center={center}>{children}</T>;
 export const Label = ({ children, right }: { children: ReactNode; right?: ReactNode }) => <View style={s.label}><T v="small">{children}</T>{right}</View>;
@@ -25,7 +38,7 @@ export function Btn({ title, onPress, kind = 'primary', disabled, busy, style, s
   const k = BTN[kind], off = disabled || busy;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: !!off, busy: !!busy }} disabled={off} onPress={onPress}
-      style={({ pressed }) => [s.btn, small && s.btnSmall, { backgroundColor: disabled && kind !== 'ghost' ? color.disabled : pressed ? k.down : k.bg, borderColor: disabled ? 'transparent' : k.border }, style]}>
+      style={({ pressed }) => [s.btn, small && s.btnSmall, { backgroundColor: disabled && kind !== 'ghost' ? color.disabled : pressed ? k.down : k.bg, borderColor: disabled ? 'transparent' : k.border, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
       {busy ? <ActivityIndicator color={k.fg} /> : <T v="button" center c={disabled ? color.text2 : k.fg}>{title}</T>}
     </Pressable>
   );
@@ -68,9 +81,9 @@ export function Pick<V extends string>({ options, value, onChange }: { options: 
 }
 
 export const Card = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[s.card, style]}>{children}</View>;
-export function Row({ icon, title, sub, tone = 'brand', onPress, right }: { icon: IconName; title: string; sub?: string; tone?: Tone; onPress?: () => void; right?: ReactNode }) {
+export function Row({ icon, title, sub, tone = 'brand', onPress, right, plain }: { icon: IconName; title: string; sub?: string; tone?: Tone; plain?: boolean; onPress?: () => void; right?: ReactNode }) {
   const t = TONE[tone];
-  const body = <><View style={[s.dot, { backgroundColor: t.bg }]}><Icon name={icon} size={18} c={tone === 'warn' ? color.text : t.fg} /></View><View style={s.flex}><T v="small">{title}</T>{!!sub && <T v="small" c={color.text2}>{sub}</T>}</View>{right ?? (onPress && <Icon name="chevRight" size={20} c={color.text2} />)}</>;
+  const body = <>{plain ? <Icon name={icon} size={22} c={t.fg} /> : <View style={[s.dot, { backgroundColor: t.bg }]}><Icon name={icon} size={18} c={tone === 'warn' ? color.text : t.fg} /></View>}<View style={s.flex}><T v="small">{title}</T>{!!sub && <T v="small" c={color.text2}>{sub}</T>}</View>{right === undefined ? onPress && <Icon name="chevRight" size={20} c={color.text2} /> : right}</>;
   return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={({ pressed }) => [s.row, s.rowTap, pressed && { opacity: 0.6 }]}>{body}</Pressable> : <View style={s.row}>{body}</View>;
 }
 export const Num = ({ n, children }: { n: string; children: ReactNode }) => <View style={s.row}><View style={s.num}><T v="small" c={color.textBrand}>{n}</T></View><T v="small" style={s.flex}>{children}</T></View>;
@@ -83,7 +96,7 @@ export function Input({ multi, prefix, bad, style, ...p }: TextInputProps & { mu
     <View style={[s.input, multi && s.multi, { borderColor: bad ? color.danger : f ? color.borderBrand : color.borderStrong }, f && { borderWidth: 2, paddingHorizontal: 13 }]}>
       {prefix && <><T>{prefix}</T><View style={s.vline} /></>}
       <TextInput {...p} multiline={multi} onFocus={() => setF(true)} onBlur={() => setF(false)} placeholderTextColor={color.text3} accessibilityLabel={p.accessibilityLabel ?? p.placeholder}
-        style={[type.body, s.flex, s.field, multi && { minHeight: 84, textAlignVertical: 'top' }, style]} />
+        maxFontSizeMultiplier={MAX_FONT_SCALE} style={[type.body, typed(p.value), s.flex, s.field, multi && { minHeight: 84, textAlignVertical: 'top' }, style]} />
     </View>
   );
 }
@@ -147,6 +160,24 @@ export function Sheet({ open, onClose, children, title }: { open: boolean; onClo
     </Modal>
   );
 }
+/** Centered pop-up for a decision or one piece of big news. */
+export function Dialog({ open, onClose, icon, title, text, children, foot }: { open: boolean; onClose: () => void; icon: IconName; title: string; text?: string; children: ReactNode; foot?: string }) {
+  return (
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <View style={[s.frame, { justifyContent: 'center', padding: 28 }]}><Pressable accessibilityLabel="বন্ধ করুন" style={s.scrim} onPress={onClose} />
+        <View accessibilityViewIsModal style={s.dialog}><View style={s.dialogIcon}><Icon name={icon} size={30} c={color.textBrand} /></View><H center>{title}</H>{!!text && <T v="small" c={color.text2} center>{text}</T>}<View style={{ alignSelf: 'stretch', gap: 6, paddingTop: 4 }}>{children}</View>{!!foot && <T v="caption" c={color.text2} center>{foot}</T>}</View>
+      </View>
+    </Modal>
+  );
+}
+/** One-line message on home that the user can close. */
+export function Strip({ icon, text, action, onPress, onClose }: { icon: IconName; text: string; action?: string; onPress?: () => void; onClose: () => void }) {
+  return (
+    <View style={s.strip}><Icon name={icon} size={20} c={color.textBrand} /><T v="small" style={s.flex}>{text}</T>
+      {action && <Pressable accessibilityRole="button" onPress={onPress} style={s.stripBtn}><T v="smallStrong" c={color.textBrand}>{action}</T></Pressable>}
+      <Pressable accessibilityRole="button" accessibilityLabel="বার্তাটি বন্ধ করুন" onPress={onClose} style={s.stripX}><Icon name="x" size={20} c={color.textBrand} /></Pressable></View>
+  );
+}
 export function Toaster() {
   const [m, setM] = useState<string | null>(null);
   const i = useSafeAreaInsets();
@@ -164,16 +195,18 @@ const s = StyleSheet.create({
   circle: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: color.surface, borderColor: color.borderStrong, borderWidth: 1, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  card: { backgroundColor: color.surface, borderColor: color.border, borderWidth: 1, borderRadius: radius.lg, padding: 14, paddingHorizontal: 16, gap: 12 },
-  row: { flexDirection: 'row', gap: 12, alignItems: 'center' }, rowTap: { minHeight: 48 }, dot: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: color.surface, borderRadius: radius.lg, ...shadowSm, padding: 14, paddingHorizontal: 16, gap: 12 },
+  row: { flexDirection: 'row', gap: 12, alignItems: 'center' }, rowTap: { minHeight: 48 }, dot: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   num: { width: 28, height: 28, borderRadius: 14, backgroundColor: color.brandSubtle, alignItems: 'center', justifyContent: 'center' },
   check: { flexDirection: 'row', gap: 10, paddingVertical: 10 }, box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: color.borderStrong, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.surface, borderWidth: 1, borderRadius: radius.input, paddingHorizontal: 14 }, multi: { alignItems: 'flex-start', paddingVertical: 8 },
   field: { color: color.text, paddingVertical: 8, minWidth: 0, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) }, vline: { width: 1, height: 24, backgroundColor: color.border },
   steps: { flexDirection: 'row', gap: 6 }, step: { flex: 1, height: 5, borderRadius: 3, backgroundColor: color.border }, track: { height: 8, borderRadius: 4, backgroundColor: color.border, overflow: 'hidden' }, fill: { height: 8, borderRadius: 4, backgroundColor: color.brandStrong },
   avatar: { borderRadius: 999, backgroundColor: color.brandSubtle, alignItems: 'center', justifyContent: 'center' },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, minHeight: 60 }, back: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8, minHeight: 60 }, back: { width: 46, height: 46, borderRadius: 23, ...shadowSm, backgroundColor: color.surface, alignItems: 'center', justifyContent: 'center' },
   screen: { flex: 1, backgroundColor: color.page }, center: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' }, cta: { backgroundColor: color.surface, borderTopWidth: 1, borderTopColor: color.border, paddingHorizontal: 16, paddingTop: 12, gap: 6 },
   frame: { flex: 1, justifyContent: 'flex-end', width: '100%', maxWidth: 480, alignSelf: 'center' }, scrim: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(18,23,23,0.5)' }, sheet: { backgroundColor: color.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16, paddingTop: 10, gap: 14, maxHeight: '88%' }, grab: { width: 40, height: 5, borderRadius: 3, backgroundColor: color.borderStrong, alignSelf: 'center', marginBottom: 4 },
+  dialog: { backgroundColor: color.surface, borderRadius: 24, padding: 22, alignItems: 'center', gap: 10, ...shadowLg }, dialogIcon: { width: 64, height: 64, borderRadius: 32, backgroundColor: color.brandSubtle, alignItems: 'center', justifyContent: 'center' },
+  strip: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: color.brandSubtle, borderRadius: 14, paddingLeft: 14, minHeight: 52 }, stripBtn: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }, stripX: { width: 44, height: 48, alignItems: 'center', justifyContent: 'center' },
   toastWrap: { position: 'absolute', left: 24, right: 24, alignItems: 'center' }, toast: { backgroundColor: color.text, borderRadius: 14, paddingHorizontal: 18, paddingVertical: 10, ...shadow },
 });

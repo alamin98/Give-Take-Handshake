@@ -1,5 +1,5 @@
 import Svg, { Path, Rect } from 'react-native-svg';
-import { color } from '@/theme/tokens';
+import { color, fit } from '@/theme/tokens';
 
 /** The 36 "V3 icons" from Figma, 24px grid, 2px stroke. */
 const ICONS = {
@@ -29,6 +29,9 @@ const ICONS = {
   sofa: ['M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3', 'M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v2H7v-2a2 2 0 0 0-4 0v5Z', 'M5 18v2M19 18v2'],
   shirt: ['M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2Z'],
   grid: ['M4 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM15 3h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM4 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1ZM15 14h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1Z'],
+  minus: ['M5 12h14'],
+  target: ['M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z', 'M12 2v3M12 19v3M2 12h3M19 12h3M12 12h.01'],
+  swap: ['M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7'],
   plus: ['M12 5v14M5 12h14'],
   image: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z', 'M11 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM21 15l-5-5L5 21'],
   more: ['M13 5a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM13 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM13 19a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z'],
@@ -43,7 +46,7 @@ export type IconName = keyof typeof ICONS;
 
 export function Icon({ name, size = 24, c = color.text, sw = 2 }: { name: IconName; size?: number; c?: string; sw?: number }) {
   return (
-    <Svg width={size} height={size} viewBox={name === 'mic' ? '0 1 24 24' : '0 0 24 24'} fill="none">
+    <Svg width={fit(size)} height={fit(size)} viewBox={name === 'mic' ? '0 1 24 24' : '0 0 24 24'} fill="none">
       {ICONS[name].map((d) => <Path key={d} d={d} stroke={c} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />)}
     </Svg>
   );
