@@ -4,13 +4,14 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { daysLeft } from '@/components/PostCard';
 import { ShareSheet } from '@/components/ShareSheet';
+import { Swiper } from '@/components/Swiper';
 import { Avatar, Btn, Card, Link, Loading, Note, Num, Photo, Problem, Row, Screen, T, Tag } from '@/components/ui';
 import { bn, dateBn, whenBn } from '@/lib/bn';
 import { catOf, condOf } from '@/lib/labels';
 import { Post, services } from '@/services';
 import { setFilter } from '@/state/draft';
 import { useAction, useQuery } from '@/state/useQuery';
-import { color } from '@/theme/tokens';
+import { color, shadowSm } from '@/theme/tokens';
 
 /** R4 detail with its states: open, already requested, limit reached, gone, own post. */
 export default function Item() {
@@ -35,7 +36,7 @@ export default function Item() {
 
   return (
     <Screen title="জিনিসের বিবরণ" right={shareBtn} cta={cta}>
-      <View style={gone && { opacity: 0.45 }}><Photo src={p.photos[shot]} label={p.title} style={s.big} /><View style={s.count}><T v="caption">{bn(shot + 1)}/{bn(p.photos.length)}</T></View></View>
+      <View style={gone && { opacity: 0.45 }}><Swiper photos={p.photos} at={shot} onAt={setShot} title={p.title} /><View style={s.count}><T v="caption">{bn(shot + 1)}/{bn(p.photos.length)}</T></View></View>
       {p.photos.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8 }}>{p.photos.map((x, i) => <Pressable key={x + i} accessibilityRole="button" accessibilityLabel={`ছবি ${bn(i + 1)}`} onPress={() => setShot(i)}><Photo src={x} style={[s.thumb, i === shot && { borderColor: color.brandStrong }]} /></Pressable>)}</ScrollView>}
       <T v="h2" role="header">{p.title}</T>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Tag tone="ok" icon="check" text={condOf(p.condition).tag} />{!gone && <Tag tone="amber" icon="clock" text={daysLeft(p)} />}<Tag icon={catOf(p.category).icon} text={catOf(p.category).label} /></View>
@@ -55,4 +56,4 @@ export default function Item() {
     </Screen>
   );
 }
-const s = StyleSheet.create({ share: { flexDirection: 'row', gap: 8, alignItems: 'center', borderWidth: 1, borderColor: color.border, backgroundColor: color.surface, borderRadius: 999, minHeight: 46, paddingHorizontal: 14 }, big: { width: '100%', height: 270, borderRadius: 16 }, count: { position: 'absolute', right: 12, bottom: 12, backgroundColor: color.surface, borderRadius: 999, paddingHorizontal: 10 }, thumb: { width: 72, height: 56, borderRadius: 10, borderWidth: 2, borderColor: 'transparent' }, why: { flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center' } });
+const s = StyleSheet.create({ share: { flexDirection: 'row', gap: 8, alignItems: 'center', ...shadowSm, backgroundColor: color.surface, borderRadius: 999, minHeight: 46, paddingHorizontal: 14 }, count: { position: 'absolute', right: 12, bottom: 12, backgroundColor: color.surface, borderRadius: 999, paddingHorizontal: 10 }, thumb: { width: 72, height: 56, borderRadius: 10, borderWidth: 2, borderColor: 'transparent' }, why: { flexDirection: 'row', gap: 8, justifyContent: 'center', alignItems: 'center' } });

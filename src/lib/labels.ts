@@ -8,7 +8,6 @@ export const CONDITIONS: { id: Condition; label: string; tag: string }[] = [
 ];
 export const catOf = (c: Category) => CATEGORIES.find((x) => x.id === c)!;
 export const condOf = (c: Condition) => CONDITIONS.find((x) => x.id === c)!;
-export const AREAS = ['মিরপুর', 'পল্লবী', 'কাফরুল'];
 /** "ল্যাপটপ · Dell" -> "ল্যাপটপ" for use inside sentences. */
 export const shortTitle = (t: string) => t.split(' · ')[0];
 export const theItem = (t: string) => `${shortTitle(t).replace(/ \(.*\)$/, '')}টি`;

@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
+import { MyPost, startPost } from '@/components/Giving';
 import { Btn, Card, Circle, H, P, Photo, ProblemCard, Screen, Skeleton, T, Tag, Tone } from '@/components/ui';
 import { bn, dateOfBn, whenBn } from '@/lib/bn';
 import { ItemRequest, Post, services } from '@/services';
-import { setFilter } from '@/state/draft';
+import { setFilter, useMode } from '@/state/draft';
 import { useAction, useMe, useQuery } from '@/state/useQuery';
 import { color, shadow } from '@/theme/tokens';
 
@@ -24,7 +25,17 @@ function view(r: R): { tag: string; tone: Tone; line: string; to?: string; cta?:
     default: return { tag: `${bn(r.post.requestCount)} জন চেয়েছেন`, tone: 'info', line: now >= r.post.selectOpensAt ? 'দাতা যেকোনো সময় বেছে নেবেন' : `${whenBn(r.post.selectOpensAt, now)} বাছাই খুলবে` };
   }
 }
-export default function Requests() {
+export default function Requests() { return useMode() === 'give' ? <Incoming /> : <Mine />; }
+/** A donor sees the posts that people asked for. */
+function Incoming() {
+  const { data: me } = useMe(), q = useQuery(async () => (me ? (await services.posts.mine()).filter((p) => p.requestCount && !['completed', 'expired', 'rejected'].includes(p.status)) : []), [me?.id]);
+  const head = <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}><T v="h2" role="header">আসা অনুরোধ</T></View>;
+  if (q.error && !q.data) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
+  if (me === undefined || !q.data) return <Screen header={head}><Skeleton h={130} r={16} /><Skeleton h={130} r={16} /></Screen>;
+  if (!q.data.length) return <Screen header={head} center><Circle icon="inbox" tone="brand" /><H center>এখনো কোনো অনুরোধ আসেনি</H><P center>আপনার জিনিস কেউ চাইলে এখানে দেখাবে, সেখান থেকেই একজনকে বেছে নেবেন।</P><Btn title="জিনিস দান করুন" onPress={() => startPost(me)} /></Screen>;
+  return <Screen header={head}>{q.data.map((p) => <MyPost key={p.id} p={p} />)}</Screen>;
+}
+function Mine() {
   const { data: me } = useMe(); const [done, setDone] = useState(false); const { busy, act } = useAction();
   const q = useQuery(async () => (me ? { list: (await services.requests.mine()) as R[], limits: await services.requests.limits() } : null), [me?.id]);
   const head = <View style={{ paddingHorizontal: 16, paddingVertical: 10 }}><T v="h2" role="header">আমার অনুরোধ</T></View>;
@@ -32,7 +43,7 @@ export default function Requests() {
   if (q.error && !q.data) return <Screen header={head}><ProblemCard error={q.error} retry={q.retry} /></Screen>;
   if (!q.data) return <Screen header={head}><Skeleton h={76} r={16} /><Skeleton h={130} r={16} /><Skeleton h={130} r={16} /></Screen>;
   const { list, limits } = q.data, on = list.filter((r) => ACTIVE.includes(r.status)), off = list.filter((r) => !ACTIVE.includes(r.status)), shown = done ? off : on;
-  if (!list.length) return <Screen header={head} center><Circle icon="inbox" tone="brand" /><H center>এখনো কোনো অনুরোধ নেই</H><P center>পছন্দের জিনিস খুঁজে “আমি নিতে চাই” চাপুন, অনুরোধ এখানে দেখাবে।</P><Btn title="জিনিস দেখুন" onPress={() => router.navigate('/home')} /></Screen>;
+  if (!list.length) return <Screen header={head} center><Circle icon="inbox" tone="brand" /><H center>এখনো কোনো অনুরোধ নেই</H><P center>পছন্দের জিনিস খুঁজে “নিতে চাই” চাপুন, অনুরোধ এখানে দেখাবে।</P><Btn title="জিনিস দেখুন" onPress={() => router.navigate('/home')} /></Screen>;
   return (
     <Screen header={head}>
       <Pressable accessibilityRole="button" accessibilityLabel="আমার সীমা" onPress={() => router.push('/limits')} style={s.limits}><View style={{ flex: 1 }}><T v="small" c={color.text2}>এ মাসে পেয়েছেন</T><T v="h3">{bn(limits.month)}/{bn(limits.monthMax)}</T></View><View style={{ flex: 1 }}><T v="small" c={color.text2}>অপেক্ষায়</T><T v="h3">{bn(limits.pending)}/{bn(limits.pendingMax)}</T></View></Pressable>
