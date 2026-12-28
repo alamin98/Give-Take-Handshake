@@ -8,7 +8,7 @@ import { bn, DAY } from '@/lib/bn';
 import { Post, ServiceError, services } from '@/services';
 import { resetDraft, useDraft } from '@/state/draft';
 import { toast } from '@/state/toast';
-import { useMe } from '@/state/useQuery';
+import { errorText, useMe } from '@/state/useQuery';
 import { color } from '@/theme/tokens';
 
 export default function Preview() {
@@ -18,7 +18,7 @@ export default function Preview() {
   const send = async () => {
     if (busy) return; setBusy(true); setOff(false);
     try { const p = await services.posts.submit(d); setSent(true); router.dismissTo('/home'); router.push(`/post-status/${p.id}`); setTimeout(() => resetDraft(), 400); }
-    catch (e) { if (e instanceof ServiceError && e.code === 'offline') setOff(true); else toast('এখন করা গেল না। আবার চেষ্টা করুন।'); }
+    catch (e) { if (e instanceof ServiceError && e.code === 'offline') setOff(true); else toast(errorText(e) || 'এখন করা গেল না। আবার চেষ্টা করুন।'); }
     finally { setBusy(false); }
   };
   if (off) return <Result bar="নতুন পোস্ট" icon="info" tone="off" title="ইন্টারনেট নেই" text="চিন্তা নেই, আপনার ছবি আর বিবরণ এখানেই আছে। নেট এলে আবার চাপুন।" cta={<><Btn busy={busy} title="আবার চেষ্টা করুন" onPress={send} /><Btn kind="ghost" title="পোস্টটি আবার দেখি" onPress={() => setOff(false)} /></>} />;

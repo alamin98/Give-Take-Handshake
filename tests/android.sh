@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs the APK on a running emulator, opens screens, presses Back, and fails if the app crashed.
 set -euo pipefail
-PKG=app.handshake.prototype; OUT=android-check; mkdir -p $OUT
+PKG=com.givetake.handshake; OUT=android-check; mkdir -p $OUT
 shot() { sleep "${2:-4}"; adb exec-out screencap -p > "$OUT/$1.png"; }
 sees() { # the screen must contain this text
   for _ in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/ui.xml > $OUT/ui.xml || true; grep -q "$1" $OUT/ui.xml && { echo "sees: $1"; return; }; sleep 3; done

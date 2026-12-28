@@ -14,7 +14,7 @@ const risky = (t: string) => /01[3-9]\d|[০0]১[৩-৯]/.test(t) || /টা�
 export default function Review() {
   const d = useDraft(), qs = useQuestions(); const [busy, setBusy] = useState(''), [voice, setVoice] = useState<{ heard: string; text: string }>(), [more, setMore] = useState(false), [extra, setExtra] = useState('');
   const run = async (how: 'shorter' | 'simpler' | 'again') => { setBusy(how); try { setDraft({ description: await services.ai.rewrite(d.description, how) }); } catch { toast('AI এখন ব্যস্ত, নিজে বদলে নিন'); } finally { setBusy(''); } };
-  const speak = async () => { setBusy('voice'); try { setVoice(await services.ai.fromVoice()); } finally { setBusy(''); } };
+  const speak = async () => { setBusy('voice'); try { setVoice(await services.ai.fromVoice!()); } finally { setBusy(''); } };
   const answer = (k: string, v: string) => { setDraft({ answers: { ...d.answers, [k]: v } }); if (v === 'আছে, লিখব') toast('নিচের বিবরণে সমস্যাটা লিখে দিন'); };
   const left = qs.filter((q) => !d.answers[q.id]).length, bad = risky(d.title + d.description), ok = !!d.title.trim() && !!d.description.trim() && !!d.category && !!d.condition && !left;
   const next = () => {
@@ -28,7 +28,7 @@ export default function Review() {
       <Label right={<AiBadge text="AI বেছেছে" />}>ক্যাটাগরি</Label><Pick options={CATEGORIES} value={d.category} onChange={(category) => setDraft({ category })} />
       <Label right={<AiBadge text="ছবি দেখে" />}>অবস্থা</Label><Pick options={CONDITIONS} value={d.condition} onChange={(condition) => setDraft({ condition })} />
       <Label right={<AiBadge text="AI লিখেছে" />}>বিবরণ</Label><Input multi value={d.description} onChangeText={(description) => setDraft({ description })} maxLength={400} accessibilityLabel="বিবরণ" />
-      <Chips><Chip icon="sparkle" label={busy === 'shorter' ? 'লিখছে…' : 'আরও ছোট করুন'} onPress={() => run('shorter')} /><Chip icon="sparkle" label={busy === 'simpler' ? 'লিখছে…' : 'সহজ ভাষায়'} onPress={() => run('simpler')} /><Chip icon="sparkle" label={busy === 'again' ? 'লিখছে…' : 'আবার লিখুন'} onPress={() => run('again')} /><Chip icon="mic" label={busy === 'voice' ? 'শুনছে…' : 'বলে লিখুন'} onPress={speak} /></Chips>
+      <Chips><Chip icon="sparkle" label={busy === 'shorter' ? 'লিখছে…' : 'আরও ছোট করুন'} onPress={() => run('shorter')} /><Chip icon="sparkle" label={busy === 'simpler' ? 'লিখছে…' : 'সহজ ভাষায়'} onPress={() => run('simpler')} /><Chip icon="sparkle" label={busy === 'again' ? 'লিখছে…' : 'আবার লিখুন'} onPress={() => run('again')} />{services.ai.fromVoice && <Chip icon="mic" label={busy === 'voice' ? 'শুনছে…' : 'বলে লিখুন'} onPress={speak} />}</Chips>
       {qs.length > 0 && <Card style={{ gap: 14 }}><T v="h3">ছবিতে বোঝা যায় না, আপনি বলুন</T>{qs.map((q) => <View key={q.id} style={{ gap: 8 }}><T v="small">{q.q}</T><Pick options={q.options} value={d.answers[q.id]} onChange={(v) => answer(q.id, v)} /></View>)}</Card>}
       <Label right={d.included.length ? <AiBadge text="ছবিতে পেয়েছে" /> : undefined}>সাথে যা দিচ্ছেন</Label><Chips>{d.included.map((x) => <Chip key={x} on label={x} onPress={() => setDraft({ included: d.included.filter((y) => y !== x) })} />)}<Chip icon="gift" label="যোগ করুন" onPress={() => setMore(true)} /></Chips>
       {bad ? <Note tone="warn">বিবরণে ফোন নম্বর বা টাকার কথা আছে মনে হচ্ছে। সরিয়ে দিন, নইলে পোস্ট আটকে যাবে।</Note> : <Note tone="ok">AI চেক: বিবরণে কোনো ফোন নম্বর বা টাকার কথা নেই।</Note>}

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Btn, Card, Loading, Note, Problem, Result, Row, T } from '@/components/ui';
-import { bn, dateBn, HOUR, timeBn } from '@/lib/bn';
+import { bn, dateBn, HOUR, ofBn, timeBn } from '@/lib/bn';
 import { theItem } from '@/lib/labels';
 import { services } from '@/services';
 import { resetDraft } from '@/state/draft';
@@ -22,7 +22,7 @@ export default function GivenStatus() {
   const undo = services.now() < (p.givenAt ?? 0) + HOUR;
   return (
     <Result icon="clock" title="দিয়েছেন বলে জানিয়েছেন" text={`${first} এখনো নিশ্চিত করেননি। আপনার আর কিছু করার নেই।`} cta={<><Btn title="হোমে ফিরে যান" onPress={home} />{undo && <Btn kind="ghost" busy={busy} title="ভুলে চেপেছি, ফেরান" onPress={() => act(() => services.handover.undoGiven(id), () => { toast('ফেরানো হয়েছে'); router.replace(`/handover/${id}`); })} />}</>}>
-      <Card><Row icon="check" tone="ok" title="আপনি দিয়েছেন" sub={p.givenAt ? `${dateBn(p.givenAt)}, ${timeBn(p.givenAt)}` : ''} /><Row icon="clock" tone="info" title={`${first}ের উত্তরের অপেক্ষা`.replace(/([ািীুূেো])ের/, '$1র')} sub="৩ দিন পর নিজে থেকেই সম্পন্ন হবে" /></Card>{!undo && <Note tone="off">১ ঘণ্টা পার হয়েছে, এখন আর ফেরানো যাবে না।</Note>}
+      <Card><Row icon="check" tone="ok" title="আপনি দিয়েছেন" sub={p.givenAt ? `${dateBn(p.givenAt)}, ${timeBn(p.givenAt)}` : ''} /><Row icon="clock" tone="info" title={`${ofBn(first)} উত্তরের অপেক্ষা`.replace(/([ািীুূেো])ের/, '$1র')} sub="৩ দিন পর নিজে থেকেই সম্পন্ন হবে" /></Card>{!undo && <Note tone="off">১ ঘণ্টা পার হয়েছে, এখন আর ফেরানো যাবে না।</Note>}
     </Result>
   );
 }

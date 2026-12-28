@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { callDemo, Contact, SAFE } from '@/components/Contact';
+import { reach, Contact, SAFE } from '@/components/Contact';
 import { Btn, Card, H, Loading, Note, P, Problem, Row, Screen, Sheet } from '@/components/ui';
 import { bn, dateBn, dayBn } from '@/lib/bn';
 import { theItem } from '@/lib/labels';
@@ -22,7 +22,7 @@ export default function Selected() {
     <Screen title="আপনি বাছাই হয়েছেন" cta={<View style={{ flexDirection: 'row', gap: 8 }}><Btn kind="ghost" title="নিতে পারব না" onPress={() => setQuit(true)} style={{ flex: 1, paddingHorizontal: 4 }} /><Btn title="জিনিস পেয়েছি" onPress={() => router.push(`/received/${id}`)} style={{ flex: 1.3 }} /></View>}>
       <Note tone="ok">অভিনন্দন! দাতা {first} আপনাকে {theItem(post.title)} দিচ্ছেন।</Note>
       {r.numberProblem && <Note tone="warn" icon="phone">দাতা আপনাকে ফোনে পাচ্ছেন না। নিচের “নম্বর ঠিক করুন” চাপুন।</Note>}
-      <Contact name={first} sub={`দাতা · ${post.area}`} phone={who.phone} onMessage={callDemo} onWrong={() => act(() => services.handover.reportNumber(id, 'নম্বর ভুল'), () => toast('দাতাকে নম্বর মিলিয়ে নিতে বলা হয়েছে'))} report={`/report?user=${post.donorId}&name=${first}&post=${post.id}`} />
+      <Contact name={first} sub={`দাতা · ${post.area}`} phone={who.phone} onMessage={() => reach(who.whatsapp ? 'whatsapp' : 'sms', who.phone, `আসসালামু আলাইকুম, Handshake-এ ${theItem(post.title)} নিয়ে কথা বলতে চাই।`)} onWrong={() => act(() => services.handover.reportNumber(id, 'নম্বর ভুল'), () => toast('দাতাকে নম্বর মিলিয়ে নিতে বলা হয়েছে'))} report={`/report?user=${post.donorId}&name=${first}&post=${post.id}`} />
       {r.numberProblem && <Btn kind="secondary" title="নম্বর ঠিক করুন" onPress={() => router.push(`/fix-phone/${id}`)} />}
       <Card><Row icon="clock" title={`${dateBn(post.pickupBy!)}, ${dayBn(post.pickupBy!)}`} sub={`এর মধ্যে নিজে গিয়ে নিন · সুবিধা: ${post.times.join(', ')}`} /><Row icon="pin" title={post.area} sub="দেখা করার জায়গা ফোনে ঠিক করুন" /></Card>
       <Note tone="warn">{SAFE} একা না গিয়ে কাউকে সাথে নিন।</Note>

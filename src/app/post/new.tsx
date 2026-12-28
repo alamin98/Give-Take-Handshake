@@ -5,6 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Icon } from '@/components/Icon';
 import { AiNote, Btn, DEMO_PHOTOS, H, P, Photo, Row, Screen, Sheet, Stepper, T, Tag } from '@/components/ui';
 import { bn } from '@/lib/bn';
+import { services } from '@/services';
 import { setDraft, useDraft } from '@/state/draft';
 import { toast } from '@/state/toast';
 import { color } from '@/theme/tokens';
@@ -24,7 +25,7 @@ export default function NewPhotos() {
       <T v="small" c={color.text2}>{bn(d.photos.length)}/৫ ছবি</T>
       <AiNote title="বিবরণ লিখতে হবে না">AI ছবিতে যা দেখে শুধু তা লিখবে। বাকিটা আপনাকে জিজ্ঞেস করবে।</AiNote>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><Tag icon="check" text="আলোতে তুলুন" /><Tag icon="check" text="পুরো জিনিস ফ্রেমে" /><Tag icon="check" text="দাগ বা সমস্যাও দেখান" /></View>
-      <Sheet open={open} onClose={() => setOpen(false)} title="ছবি যোগ করুন"><Row icon="camera" title="ক্যামেরা" sub="এখনই তুলুন" onPress={camera} /><Row icon="image" title="গ্যালারি" sub="ফোনে থাকা ছবি" onPress={gallery} /><T v="small" c={color.text2}>বা ডেমো ছবি নিন (AI এগুলো চেনে)</T><View style={s.grid}>{DEMO_PHOTOS.map((x) => { const on = d.photos.includes(x); return <Pressable key={x} accessibilityRole="button" accessibilityLabel={`ডেমো ছবি ${x.slice(5)}`} accessibilityState={{ selected: on }} onPress={() => (on ? setDraft({ photos: d.photos.filter((p) => p !== x) }) : add([x]))} style={[s.cell, on && { borderWidth: 3, borderColor: color.brandStrong, borderRadius: 14 }]}><Photo src={x} style={s.fill} /></Pressable>; })}</View><Btn title={none ? 'বন্ধ করুন' : `${bn(d.photos.length)}টি ছবি নিন`} onPress={() => setOpen(false)} /></Sheet>
+      <Sheet open={open} onClose={() => setOpen(false)} title="ছবি যোগ করুন"><Row icon="camera" title="ক্যামেরা" sub="এখনই তুলুন" onPress={camera} /><Row icon="image" title="গ্যালারি" sub="ফোনে থাকা ছবি" onPress={gallery} />{services.demo && <><T v="small" c={color.text2}>বা ডেমো ছবি নিন (AI এগুলো চেনে)</T><View style={s.grid}>{DEMO_PHOTOS.map((x) => { const on = d.photos.includes(x); return <Pressable key={x} accessibilityRole="button" accessibilityLabel={`ডেমো ছবি ${x.slice(5)}`} accessibilityState={{ selected: on }} onPress={() => (on ? setDraft({ photos: d.photos.filter((p) => p !== x) }) : add([x]))} style={[s.cell, on && { borderWidth: 3, borderColor: color.brandStrong, borderRadius: 14 }]}><Photo src={x} style={s.fill} /></Pressable>; })}</View></>}<Btn title={none ? 'বন্ধ করুন' : `${bn(d.photos.length)}টি ছবি নিন`} onPress={() => setOpen(false)} /></Sheet>
     </Screen>
   );
 }

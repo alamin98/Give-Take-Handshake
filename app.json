@@ -10,10 +10,10 @@
     "backgroundColor": "#f7f8f8",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.handshake.prototype"
+      "bundleIdentifier": "com.givetake.handshake"
     },
     "android": {
-      "package": "app.handshake.prototype",
+      "package": "com.givetake.handshake",
       "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#0b7567",

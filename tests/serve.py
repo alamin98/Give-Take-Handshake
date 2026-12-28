@@ -1,8 +1,8 @@
-"""Serves dist/ like GitHub Pages does: unknown paths get 404.html. Usage: serve.py [port] [base]"""
+"""Serves dist/ like GitHub Pages does: unknown paths get 404.html. Usage: serve.py [port] [base] [folder]"""
 import http.server, os, sys
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8099
 BASE = sys.argv[2] if len(sys.argv) > 2 else ''
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dist')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', sys.argv[3] if len(sys.argv) > 3 else 'dist')
 class H(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k): super().__init__(*a, directory=ROOT, **k)
     def log_message(self, *a): pass

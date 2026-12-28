@@ -105,7 +105,9 @@ export const Bar = ({ value }: { value: number }) => <View style={s.track}><View
 
 const PHOTOS: Record<string, number> = { laptop1: require('@assets/photos/laptop1.jpg'), laptop2: require('@assets/photos/laptop2.jpg'), table1: require('@assets/photos/table1.jpg'), table2: require('@assets/photos/table2.jpg'), books: require('@assets/photos/books.jpg'), clothes: require('@assets/photos/clothes.jpg') };
 export const DEMO_PHOTOS = Object.keys(PHOTOS).map((k) => `demo:${k}`);
-export function Photo({ src, style, label }: { src?: string; style: StyleProp<ViewStyle>; label?: string }) {
+/** `full` loads the big file; everywhere else the small one saves data. */
+export function Photo({ src: ref, style, label, full }: { src?: string; style: StyleProp<ViewStyle>; label?: string; full?: boolean }) {
+  const src = !full && ref?.startsWith('http') && ref.includes('/posts/') ? ref.replace(/\.jpg$/, '_s.jpg') : ref;
   const source = src?.startsWith('demo:') ? PHOTOS[src.slice(5)] : src ? { uri: src } : undefined;
   return <View style={[{ overflow: 'hidden', backgroundColor: color.subtle }, style]}>{source && <Image accessibilityLabel={label ?? 'জিনিসের ছবি'} source={source} style={{ width: '100%', height: '100%' }} resizeMode="cover" />}</View>;
 }

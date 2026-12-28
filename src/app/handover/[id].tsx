@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import { callDemo, Contact, SAFE } from '@/components/Contact';
+import { reach, Contact, SAFE } from '@/components/Contact';
 import { AiBadge, AiNote, Bar, Btn, Card, Chip, Chips, Input, Label, Loading, Note, Pick, Problem, Row, Screen, Sheet, T } from '@/components/ui';
 import { bn, DAY, dateBn, dayBn, HOUR } from '@/lib/bn';
 import { theItem } from '@/lib/labels';
@@ -29,7 +29,7 @@ export default function Handover() {
       <AiNote title="AI মেসেজ লিখে রেখেছে" footer={<Chips><Chip icon="sparkle" label="সময় বদলে পাঠান" onPress={() => setOpen(true)} /></Chips>}>“{msg}”</AiNote>
       <Card><Row icon="clock" title={`${dayBn(post.pickupBy!)}, ${dateBn(post.pickupBy!)}`} sub="নিতে আসার শেষ দিন" /><Bar value={(now - start) / (post.pickupDays * DAY)} /><T v="small" c={color.text2}>{bn(daysLeft)} দিন বাকি</T></Card>
       <Note tone="warn">{SAFE}</Note><Btn kind="ghost" title="দান বাতিল করুন" onPress={() => router.push(`/cancel/${id}`)} />
-      <Sheet open={open} onClose={() => setOpen(false)} title="সময় ঠিক করার মেসেজ"><T v="small">কোন দিন?</T><Pick options={days} value={day} onChange={(v) => { setDay(v); setOwn(undefined); }} /><T v="small">কখন?</T><Pick options={CLOCKS} value={clock} onChange={(v) => { setClock(v); setOwn(undefined); }} /><Label right={<AiBadge text="AI লিখেছে" />}>মেসেজ</Label><Input multi value={msg} onChangeText={setOwn} accessibilityLabel="মেসেজ" /><Btn title="SMS-এ পাঠান" onPress={() => { setOpen(false); callDemo(); }} /><Btn kind="secondary" title="WhatsApp-এ পাঠান" onPress={() => { setOpen(false); callDemo(); }} /></Sheet>
+      <Sheet open={open} onClose={() => setOpen(false)} title="সময় ঠিক করার মেসেজ"><T v="small">কোন দিন?</T><Pick options={days} value={day} onChange={(v) => { setDay(v); setOwn(undefined); }} /><T v="small">কখন?</T><Pick options={CLOCKS} value={clock} onChange={(v) => { setClock(v); setOwn(undefined); }} /><Label right={<AiBadge text="AI লিখেছে" />}>মেসেজ</Label><Input multi value={msg} onChangeText={setOwn} accessibilityLabel="মেসেজ" /><Btn title="SMS-এ পাঠান" onPress={() => { setOpen(false); reach('sms', who.phone, msg); }} /><Btn kind="secondary" title="WhatsApp-এ পাঠান" onPress={() => { setOpen(false); reach('whatsapp', who.phone, msg); }} /></Sheet>
     </Screen>
   );
 }
