@@ -9,12 +9,12 @@ export function seed(): Db {
   const t = Date.now();
   const user = (id: string, name: string, area: string, x: Partial<User> = {}): User => ({ id, name, area, idStatus: 'approved', given: 0, noShows: 0, received: [], phone: '01700000000', whatsapp: true, ...x });
   const users = [
-    user(SABINA, 'সাবিনা আক্তার', 'মিরপুর', { phone: '01700000011' }),
-    user(RAHIM, 'রহিম উদ্দিন', 'মিরপুর', { phone: '01700000022', given: 4, idStatus: 'none' }),
-    user(NEW, 'তানজিলা ইসলাম', 'মিরপুর', { phone: undefined, idStatus: 'none' }),
+    user(SABINA, 'সাবিনা আক্তার', 'মিরপুর ১০', { phone: '01700000011' }),
+    user(RAHIM, 'রহিম উদ্দিন', 'মিরপুর ১০', { phone: '01700000022', given: 4, idStatus: 'none' }),
+    user(NEW, 'তানজিলা ইসলাম', 'মিরপুর ১০', { phone: undefined, idStatus: 'none' }),
     user('u-nasrin', 'নাসরিন জাহান', 'পল্লবী', { given: 2 }), user('u-kamal', 'কামাল হোসেন', 'কাফরুল', { given: 1 }),
-    user('u-farhana', 'ফারহানা রহমান', 'মিরপুর', { given: 3 }), user('u-imran', 'ইমরান হোসেন', 'মিরপুর'),
-    user('u-mitu', 'মিতু রায়', 'কাফরুল'), user('u-sohel', 'সোহেল রানা', 'মিরপুর'), user('u-shafiq', 'শফিক মিয়া', 'মিরপুর'),
+    user('u-farhana', 'ফারহানা রহমান', 'মিরপুর ১০', { given: 3 }), user('u-imran', 'ইমরান হোসেন', 'মিরপুর ১০'),
+    user('u-mitu', 'মিতু রায়', 'কাফরুল'), user('u-sohel', 'সোহেল রানা', 'মিরপুর ১০'), user('u-shafiq', 'শফিক মিয়া', 'মিরপুর ১০'),
   ];
   const post = (id: string, donorId: string, ageH: number, x: Partial<Post>): Post => {
     const u = users.find((k) => k.id === donorId)!, createdAt = t - ageH * HOUR;
@@ -31,7 +31,7 @@ export function seed(): Db {
     post('p-blanket', 'u-kamal', 14, { title: 'কম্বল ও চাদর', category: 'other', description: 'দুটি কম্বল, একটি চাদর। পরিষ্কার আছে।', photos: ['demo:clothes'], area: 'কাফরুল, ঢাকা' }),
     post('p-old', RAHIM, 15 * 24, { title: 'পুরোনো ডেস্ক', category: 'furniture', condition: 'repair', description: 'একটা পা নড়বড়ে, মিস্ত্রি দিয়ে ঠিক করা যাবে।', photos: ['demo:table2'], status: 'expired' }),
   ];
-  const req = (id: string, postId: string, userId: string, ageH: number, x: Partial<ItemRequest>): ItemRequest => ({ id, postId, userId, forRelative: false, who: 'শিক্ষার্থী', reasons: ['পড়াশোনা'], note: '', area: 'মিরপুর', km: 2, receivedBefore: 0, createdAt: t - ageH * HOUR, status: 'pending', ...x });
+  const req = (id: string, postId: string, userId: string, ageH: number, x: Partial<ItemRequest>): ItemRequest => ({ id, postId, userId, forRelative: false, who: 'শিক্ষার্থী', reasons: ['পড়াশোনা'], note: '', area: 'মিরপুর ১০', km: 2, receivedBefore: 0, createdAt: t - ageH * HOUR, status: 'pending', ...x });
   const requests = [
     req('r-1', 'p-laptop', 'u-imran', 28, { area: 'মিরপুর ১১', km: 2, note: 'এইচএসসি পরীক্ষার্থী, অনলাইন ক্লাস আর অ্যাসাইনমেন্টের জন্য দরকার।' }),
     req('r-2', 'p-laptop', SABINA, 26, { area: 'পল্লবী', km: 3, note: 'বিশ্ববিদ্যালয়ের প্রথম বর্ষ, ল্যাব রিপোর্ট লিখতে হয়, নিজের কম্পিউটার নেই।' }),
@@ -50,5 +50,5 @@ export function seed(): Db {
     n('n-4', RAHIM, 3, { icon: 'info', title: 'HSC বই: নতুন অনুরোধ', body: '২ জন চেয়েছেন', href: '/choose/p-hsc' }),
     n('n-5', RAHIM, 26, { icon: 'clock', title: 'পুরোনো ডেস্ক: মেয়াদ শেষ', body: '১৪ দিনে কেউ চাননি, আবার চালু করতে পারেন', href: '/my-post/p-old', read: true }),
   ];
-  return { v: 3, meId: null, offset: 0, users, posts, requests, notices, blocks: [], seq: 100, settings: { ai: 'auto', id: 'approve', offline: false, slow: false } };
+  return { v: 4, meId: null, offset: 0, users, posts, requests, notices, blocks: [], seq: 100, settings: { ai: 'auto', id: 'approve', offline: false, slow: false } };
 }

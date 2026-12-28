@@ -25,7 +25,7 @@ export interface Post {
   title: string; category: Category; condition: Condition; description: string; included: string[];
   photos: PhotoRef[]; area: string; times: string[]; pickupDays: number;
   status: PostStatus; reviewNote?: string; createdAt: number; selectOpensAt: number; expiresAt: number;
-  views: number; shares: number; requestCount: number;
+  views: number; shares: number; requestCount: number; km?: number; // distance from the area being searched
   selectedRequestId?: string; pickupBy?: number; givenAt?: number; completedBy?: 'receiver' | 'timeout' | 'team'; thanks?: string;
 }
 export type RequestStatus =
@@ -42,7 +42,7 @@ export interface Limits { month: number; monthMax: number; pending: number; pend
 export type RequestGate = { ok: true } | { ok: false; why: 'login' | 'phone' | 'id' | 'id_pending' | 'own' | 'month' | 'category' | 'pending' | 'blocked' | 'exists' | 'closed'; until?: number };
 export interface Draft { id?: string; photos: PhotoRef[]; title: string; category?: Category; condition?: Condition; description: string; included: string[]; answers: Record<string, string>; times: string[]; pickupDays: number; area: string; writtenBy: 'ai' | 'me' }
 export interface AiDraft { title: string; category: Category; condition: Condition; description: string; included: string[]; questions: { id: string; q: string; options: string[] }[] }
-export interface FeedQuery { text?: string; categories?: Category[]; conditions?: Condition[]; area?: string; nearby?: boolean }
+export interface FeedQuery { text?: string; categories?: Category[]; conditions?: Condition[]; area?: string; maxKm?: number; sort?: 'near' | 'new' }
 export class ServiceError extends Error { constructor(public code: 'offline' | 'ai_busy' | 'not_found' | 'not_allowed', msg?: string) { super(msg ?? code); } }
 
 export interface Services {

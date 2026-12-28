@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { kmOf } from '@/lib/areas';
 import { bn, DAY, dateOfBn, HOUR, nextMonthStart } from '@/lib/bn';
 import { AiDraft, Category, ItemRequest, Limits, Notice, Post, RequestGate, ServiceError, Services, User } from '../types';
 import { Db, NEW, RAHIM, SABINA, seed } from './seed';
@@ -156,9 +157,9 @@ export const mockServices: Services = {
       const text = q.text?.trim().toLowerCase();
       return d.posts.filter((p) => p.status === 'live' && !hidden.has(p.donorId)
         && (!q.categories?.length || q.categories.includes(p.category)) && (!q.conditions?.length || q.conditions.includes(p.condition))
-        && (q.nearby !== false || !q.area || p.area.startsWith(q.area))
         && (!text || `${p.title} ${p.description}`.toLowerCase().includes(text)))
-        .sort((a, b) => Number(b.area.startsWith(q.area ?? '')) - Number(a.area.startsWith(q.area ?? '')) || b.createdAt - a.createdAt).map((p) => withCount(d, p));
+        .map((p) => ({ ...withCount(d, p), km: q.area ? kmOf(q.area, p.area) : undefined })).filter((p) => !q.maxKm || p.km === undefined || p.km <= q.maxKm)
+        .sort((a, b) => (q.sort === 'new' ? 0 : Math.round(a.km ?? 0) - Math.round(b.km ?? 0)) || b.createdAt - a.createdAt);
     }, 500),
     get: (id) => read((d) => withCount(d, postOf(d, id))),
     mine: () => read((d) => d.posts.filter((p) => p.donorId === d.meId && p.status !== 'deleted').sort((a, b) => b.createdAt - a.createdAt).map((p) => withCount(d, p))),
@@ -187,7 +188,7 @@ export const mockServices: Services = {
     send: (postId, x) => write((d) => {
       const g = gateOf(d, postId); if (!g.ok) throw new ServiceError('not_allowed', g.why);
       const u = meOf(d), p = postOf(d, postId);
-      const r: ItemRequest = { id: uid(d, 'r'), postId, userId: u.id, ...x, area: u.area, km: 2, receivedBefore: u.received.length, createdAt: now(), status: 'pending', aiFlag: /বিক্রি|সবগুলো|যত আছে/.test(x.note) ? 'বিক্রির জন্য হতে পারে' : undefined };
+      const r: ItemRequest = { id: uid(d, 'r'), postId, userId: u.id, ...x, area: u.area, km: Math.max(1, Math.round(kmOf(u.area, postOf(d, postId).area))), receivedBefore: u.received.length, createdAt: now(), status: 'pending', aiFlag: /বিক্রি|সবগুলো|যত আছে/.test(x.note) ? 'বিক্রির জন্য হতে পারে' : undefined };
       d.requests.push(r); notify(d, p.donorId, { icon: 'info', title: `${short(p)}: নতুন অনুরোধ`, body: `${bn(withCount(d, p).requestCount)} জন চেয়েছেন`, href: `/choose/${p.id}` });
       return r;
     }, 700),
