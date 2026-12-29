@@ -92,6 +92,7 @@ _Last updated: 29 December 2026. If the chat with Claude is lost, start a new on
 | Login | Firebase project `handshake-givetake` |
 | Database, server, photos | Neon project "Handshake Live" (`muddy-queen-66364467`), function `api`, buckets `items` (public) and `ids` (private). The other Neon project, "Handshake" in Ohio, is empty and unused. |
 | Deploy key | GitHub secret `NEON_API_KEY`. Optional: `GEMINI_API_KEY` turns AI on. |
+| Daily check | Neon trigger `daily check` tests photo storage and AI; the result is in the function logs, look for `check ai` and `check storage` |
 | Health check | `/health` on the address in `src/config.ts` |
 
 Without `GEMINI_API_KEY` nobody's post is described by AI, and a donor's first posts wait for the team. ID photos never go to AI: a person checks them, then they are deleted.
@@ -112,8 +113,8 @@ Free limits to watch: Neon gives 100 compute hours, 5 GB of data transfer and 5 
 
 ### Next steps, in order
 
-1. **Owner:** add the SHA-1 fingerprint to the Android app in Firebase, log in once, then ask Claude to make that account `admin`.
-2. **Owner:** a free Gemini key as the GitHub secret `GEMINI_API_KEY`.
+1. Done on 29 December: the owner logged in and is `admin`; `GEMINI_API_KEY` is set and the AI was checked with a real photo.
+2. **Owner:** if not done yet, add the SHA-1 fingerprint to the Android app in Firebase (login in the APK needs it).
 3. Try the full path with 2-3 real people, on Android and iPhone.
 4. Push notifications (Firebase Cloud Messaging). Now the news list only updates while the app is open.
 5. Play Store: private signing key and AAB file, public pages for privacy policy and account deletion, store texts and pictures. Google asks a one-time $25, and new personal accounts need 12 testers for 14 days in a row.
