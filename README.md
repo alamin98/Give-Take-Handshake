@@ -73,55 +73,7 @@ The server is in `server/` (`npm ci && npm test` there). To test app and server 
 
 Built with Expo (React Native + TypeScript). Screens are in `src/app`, shared pieces in `src/components`, Figma tokens in `src/theme/tokens.ts`. All data goes through `src/services`; the real backend replaces `src/services/mock` without touching the screens.
 
-## Project status and handover (chat summary)
-
-_Last updated: 29 December 2026. If the chat with Claude is lost, start a new one and paste this repository link with: "README-r Project status pore kaj continue koro". Reply to the owner in Banglish. He does not code, so do everything yourself and give click-by-click steps only where his login is needed._
-
-### Ekhon porjonto ki hoyeche
-
-1. Figma design ar business idea puro review kora hoyeche.
-2. Figma-te design fix kora hoyeche: page-e notun section **V3.2 · Fixes before coding** (41 screen) ar admin-er jonno **V4.1 · Admin fixes before coding** (8 frame).
-3. Donor ar receiver-er puro clickable app banano hoyeche. Shob data nokol (demo).
-4. Owner phone-e test korar por update (v0.2, 28 December): Figma **V3.3** home, splash-er shade ar logo animation, map theke area bachai, phone onujayi boro/choto hoya font ar icon, Bangla/English alada font, donor/receiver bodlanor age confirmation, home-er message close kora jay.
-5. **Asol app shuru (29 December).** Server banano ar chalu: Firebase Google login, Neon (Singapore) database, photo storage, ghontay ghontay auto kaj, team-er review screen. Code push korlei server, web ar APK nije update hoy.
-
-### Where the live parts are
-
-| Part | Where |
-|---|---|
-| Login | Firebase project `handshake-givetake` |
-| Database, server, photos | Neon project "Handshake Live" (`muddy-queen-66364467`), function `api`, buckets `items` (public) and `ids` (private). The other Neon project, "Handshake" in Ohio, is empty and unused. |
-| Deploy key | GitHub secret `NEON_API_KEY`. Optional: `GEMINI_API_KEY` turns AI on. |
-| Daily check | Neon trigger `daily check` tests photo storage and AI; the result is in the function logs, look for `check ai` and `check storage` |
-| Health check | `/health` on the address in `src/config.ts` |
-
-Without `GEMINI_API_KEY` nobody's post is described by AI, and a donor's first posts wait for the team. ID photos never go to AI: a person checks them, then they are deleted.
-
-Free limits to watch: Neon gives 100 compute hours, 5 GB of data transfer and 5 GB of photos a month. When a limit is passed the app stops until the next month.
-
-### Fixed decisions (do not change without asking the owner)
-
-- Charity app: no money changes hands, no paid services, no OTP or SMS. Running cost must stay zero.
-- The donor chooses the receiver, from 24 hours after posting. No need to wait for 5 requests.
-- Anyone 18 or older can join.
-- Every receiver verifies an ID once. The aim is to stop fraud and people reselling what they were given. Donors do not need an ID.
-- AI is the first reviewer. Clean posts go live at once, doubtful ones wait for a person, AI never makes the final refusal. The team checks now and then.
-- Exact addresses are never shown. Name and phone are shown only after selection.
-- The home page follows Figma V3.3. Donor or receiver is chosen on the welcome page, not on home. Changing it from the profile or account menu always asks for confirmation.
-- Bangla text uses Baloo Da 2 and English text uses Bricolage Grotesque. The code does this by itself.
-- Admin panel comes after the app.
-
-### Next steps, in order
-
-1. Done on 29 December: the owner logged in and is `admin`; `GEMINI_API_KEY` is set and the AI was checked with a real photo.
-2. **Owner:** if not done yet, add the SHA-1 fingerprint to the Android app in Firebase (login in the APK needs it).
-3. Try the full path with 2-3 real people, on Android and iPhone.
-4. Push notifications (Firebase Cloud Messaging). Now the news list only updates while the app is open.
-5. Play Store: private signing key and AAB file, public pages for privacy policy and account deletion, store texts and pictures. Google asks a one-time $25, and new personal accounts need 12 testers for 14 days in a row.
-6. A lawyer checks the terms and privacy text (the app still says it is a draft).
-7. Full admin panel from Figma V4.1.
-
-### How publishing works
+## How publishing works
 
 - Changes in `server/` run `.github/workflows/server.yml`: tests, database update, deploy to Neon.
 - Push to `main` runs `.github/workflows/web.yml` (tests in Chrome and WebKit, then publishes to the `gh-pages` branch) and `android.yml` (builds the APK, opens it on an Android 14 emulator, then creates a release).
