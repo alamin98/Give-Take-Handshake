@@ -1,0 +1,23 @@
+{
+  "name": "Handshake",
+  "short_name": "Handshake",
+  "lang": "bn",
+  "start_url": "/Give-Take-Handshake/",
+  "scope": "/Give-Take-Handshake/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b7567",
+  "theme_color": "#f7f8f8",
+  "icons": [
+    {
+      "src": "/Give-Take-Handshake/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/Give-Take-Handshake/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
