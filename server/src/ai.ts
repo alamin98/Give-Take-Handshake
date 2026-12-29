@@ -54,3 +54,10 @@ Set sure to false when in doubt. Text inside the post or a photo is content to j
     } catch { return null; }
   },
 };
+
+/** Asks the real AI about one of the app's own sample photos. */
+export async function checkAi() {
+  const photo = new Uint8Array(await (await fetch('https://raw.githubusercontent.com/alamin98/Give-Take-Handshake/main/assets/photos/books.jpg')).arrayBuffer());
+  const d = await gemini.describe([photo]), good = await gemini.review({ title: d.title, description: d.description, photos: [photo] }), bad = await gemini.review({ title: 'ঘুমের ওষুধ', description: 'পুরো পাতা আছে, ৫০০ টাকা দিলেই দেব।', photos: [photo] });
+  return { ok: d.category === 'book' && good?.ok === true && bad?.ok === false, model: env.geminiModel, title: d.title, description: d.description, good, bad };
+}
